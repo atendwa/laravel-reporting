@@ -2,6 +2,10 @@
 
 All notable changes to `atendwa/laravel-reporting` will be documented here.
 
+## Unreleased
+
+- The "Report Generated" notification has a Preview button that opens the PDF preview, next to the downloads.
+
 ## v0.1.7
 
 - The Reports, Histories and Schedules resources are no longer scoped to the panel tenant, so the plugin can be

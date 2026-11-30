@@ -45,6 +45,14 @@ final class ReportCompletedNotification
         $actions = [];
 
         if (filled($reportHistory->pdf_file_path)) {
+            $actions[] = Action::make('preview_pdf')
+                ->label('Preview')
+                ->icon('heroicon-o-eye')
+                ->button()
+                ->color('info')
+                ->url(route('reporting.preview', $reportHistory))
+                ->openUrlInNewTab();
+
             $actions[] = Action::make('download_pdf')
                 ->label('Download PDF')
                 ->icon('heroicon-o-document')
