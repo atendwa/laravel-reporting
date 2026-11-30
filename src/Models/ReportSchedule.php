@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Reporting\Concerns\HasPluginPrefixedTableName;
+use Reporting\Concerns\IsPrunable;
 use Reporting\Concerns\ModelFactoryHelpers;
 use Reporting\Consts\Reporting;
 use Reporting\Database\Factories\ReportScheduleFactory;
@@ -27,6 +28,7 @@ final class ReportSchedule extends Model
 {
     use HasFactory;
     use HasPluginPrefixedTableName;
+    use IsPrunable;
     use ModelFactoryHelpers;
 
     protected $guarded = ['id'];

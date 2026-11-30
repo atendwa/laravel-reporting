@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Reporting\Concerns\HasPluginPrefixedTableName;
+use Reporting\Concerns\IsPrunable;
 use Reporting\Concerns\ModelFactoryHelpers;
 use Reporting\Consts\Reporting;
 use Reporting\Database\Factories\ReportingScheduleFactory;
@@ -32,6 +33,7 @@ final class ReportingSchedule extends Model
 {
     use HasFactory;
     use HasPluginPrefixedTableName;
+    use IsPrunable;
     use ModelFactoryHelpers;
     use SoftDeletes;
 
