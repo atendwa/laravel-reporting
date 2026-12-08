@@ -94,10 +94,12 @@ trait IsTenantAware
      *   - `tenant_ids` is null or []  → no restriction (cross-tenant / all tenants).
      *   - `tenant_ids` is [...]       → whereIn('team_id', $tenantIds).
      *
-     * @param  Builder<Model>  $builder
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $builder
      * @param  array<string, mixed>  $modifiers
      *
-     * @return Builder<Model>
+     * @return Builder<TModel>
      */
     public function applyTenantScope(Builder $builder, array $modifiers): Builder
     {
@@ -129,9 +131,11 @@ trait IsTenantAware
      *       Outlet::query()->withoutGlobalScopes()
      *   )->pluck('name', 'id')->toArray(),
      *
-     * @param  Builder<Model>  $builder
+     * @template TModel of Model
      *
-     * @return Builder<Model>
+     * @param  Builder<TModel>  $builder
+     *
+     * @return Builder<TModel>
      */
     protected function scopeOptionsToUserTeams(Builder $builder): Builder
     {
