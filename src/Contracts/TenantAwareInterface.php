@@ -40,10 +40,12 @@ interface TenantAwareInterface
      * Call this inside generate() immediately after ->withoutGlobalScopes() to
      * preserve the explicit control without relying on the global TeamScope.
      *
-     * @param  Builder<Model>  $builder
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $builder
      * @param  array<string, mixed>  $modifiers
      *
-     * @return Builder<Model>
+     * @return Builder<TModel>
      */
     public function applyTenantScope(Builder $builder, array $modifiers): Builder;
 }
