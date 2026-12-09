@@ -21,7 +21,9 @@ final class ModifierDisplayValues
             $definition = $definitions->get($key);
             $label = $definition['label'] ?? ucfirst(str_replace('_', ' ', (string) $key));
 
-            return [$label => $this->display($value, $definition['options'] ?? [])];
+            return [
+                $label => $this->display($value, $definition['options'] ?? []),
+            ];
         })->all();
     }
 

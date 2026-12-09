@@ -15,6 +15,7 @@ use Reporting\Contracts\GeneratorInterface;
 use Reporting\Contracts\PdfGeneratorContract;
 use Reporting\Utilities\CrossTabTransformer;
 use Reporting\Utilities\ModifierDisplayValues;
+use RuntimeException;
 use setasign\Fpdi\PdfParser\PdfParserException;
 
 /**
@@ -33,6 +34,7 @@ final class DompdfPdfGenerator implements PdfGeneratorContract
      *
      * @throws MpdfException
      * @throws PdfParserException
+     * @throws RuntimeException
      */
     public function generate(
         GeneratorInterface $generator,
@@ -43,7 +45,14 @@ final class DompdfPdfGenerator implements PdfGeneratorContract
         ?array $groupingConfig = null,
     ): void {
         if ($groupingConfig !== null && $data->isNotEmpty()) {
-            $this->generateGroupedPdf($generator, $data, $modifiers, $fullPath, $orientation, $groupingConfig);
+            $this->generateGroupedPdf(
+                $generator,
+                $data,
+                $modifiers,
+                $fullPath,
+                $orientation,
+                $groupingConfig,
+            );
 
             return;
         }
@@ -55,10 +64,17 @@ final class DompdfPdfGenerator implements PdfGeneratorContract
      * @param  Collection<int, array<string, mixed>>  $data
      * @param  array<string, mixed>  $modifiers
      * @param  array{group_rows_by: string, group_columns_by: string, group_value_column: string}  $groupingConfig
+     *
+     * @throws RuntimeException
      */
     private function generateGroupedPdf(GeneratorInterface $generator, Collection $data, array $modifiers, string $fullPath, string $orientation, array $groupingConfig): void
     {
-        $pivoted = (new CrossTabTransformer)->pivot($data, $groupingConfig['group_rows_by'], $groupingConfig['group_columns_by'], $groupingConfig['group_value_column']);
+        $pivoted = (new CrossTabTransformer)->pivot(
+            $data,
+            $groupingConfig['group_rows_by'],
+            $groupingConfig['group_columns_by'],
+            $groupingConfig['group_value_column'],
+        );
 
         Pdf::loadView('reporting::pdf.grouped', [
             ...$this->documentData($generator, $modifiers),
@@ -76,24 +92,37 @@ final class DompdfPdfGenerator implements PdfGeneratorContract
      *
      * @throws MpdfException
      * @throws PdfParserException
+     * @throws RuntimeException
      */
     private function generateFlatPdf(GeneratorInterface $generator, Collection $data, array $modifiers, string $fullPath, string $orientation): void
     {
         $chunks = $data->chunk((int) config('reporting.pdf_chunk_size', 500));
 
         if ($chunks->count() <= 1) {
-            $this->renderChunk($generator, $chunks->first() ?? collect(), $modifiers, $fullPath, $orientation, showHeader: true, showFooter: true);
+            $this->renderChunk(
+                $generator,
+                $chunks->first() ?? collect(),
+                $modifiers,
+                $fullPath,
+                $orientation,
+                showHeader: true,
+                showFooter: true,
+            );
 
             return;
         }
 
-        $tempFiles = $chunks->values()->map(fn (): string => storage_path('framework/temp/rpt_chunk_' . Str::random(12) . '.pdf'))->all();
+        $tempFiles = $chunks->values()
+            ->map(fn (): string => storage_path('framework/temp/rpt_chunk_' . Str::random(12) . '.pdf'))
+            ->all();
 
         try {
             $this->renderChunks($generator, $chunks, $tempFiles, $modifiers, $orientation);
             $this->mergeChunks($tempFiles, $fullPath, $orientation);
         } finally {
-            collect($tempFiles)->filter(fn (string $file): bool => file_exists($file))->each(fn (string $file): bool => unlink($file));
+            collect($tempFiles)
+                ->filter(fn (string $file): bool => file_exists($file))
+                ->each(fn (string $file): bool => unlink($file));
         }
     }
 
@@ -101,6 +130,8 @@ final class DompdfPdfGenerator implements PdfGeneratorContract
      * @param  Collection<int, Collection<int, array<string, mixed>>>  $chunks
      * @param  array<int, string>  $tempFiles
      * @param  array<string, mixed>  $modifiers
+     *
+     * @throws RuntimeException
      */
     private function renderChunks(GeneratorInterface $generator, Collection $chunks, array $tempFiles, array $modifiers, string $orientation): void
     {
@@ -115,6 +146,8 @@ final class DompdfPdfGenerator implements PdfGeneratorContract
     /**
      * @param  Collection<int, array<string, mixed>>  $rows
      * @param  array<string, mixed>  $modifiers
+     *
+     * @throws RuntimeException
      */
     private function renderChunk(GeneratorInterface $generator, Collection $rows, array $modifiers, string $outputPath, string $orientation, bool $showHeader, bool $showFooter): void
     {
@@ -161,7 +194,12 @@ final class DompdfPdfGenerator implements PdfGeneratorContract
         ]);
 
         foreach ($tempFiles as $fileIndex => $tempFile) {
-            $this->appendPages($mpdf, $tempFile, $isLandscape ? 'L' : 'P', isFirstFile: $fileIndex === 0);
+            $this->appendPages(
+                $mpdf,
+                $tempFile,
+                $isLandscape ? 'L' : 'P',
+                isFirstFile: $fileIndex === 0,
+            );
         }
 
         $mpdf->Output($outputPath, Destination::FILE);

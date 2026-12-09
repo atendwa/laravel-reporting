@@ -74,7 +74,12 @@ it('sums duplicate row-column intersections', function (): void {
 it('returns empty arrays for empty data', function (): void {
     $transformer = new CrossTabTransformer;
 
-    $result = $transformer->pivot(collect(), 'cashier', 'payment_mode', 'total_amount');
+    $result = $transformer->pivot(
+        collect(),
+        'cashier',
+        'payment_mode',
+        'total_amount',
+    );
 
     expect($result['column_groups'])->toBe([]);
     expect($result['rows'])->toBe([]);

@@ -120,7 +120,9 @@ final class RolesRelationManager extends RelationManager
                 /** @var Report $model */
                 $model = $this->getOwnerRecord();
 
-                $pivotData = ['can_access_all_tenants' => (bool) ($data['can_access_all_tenants'] ?? false)];
+                $pivotData = [
+                    'can_access_all_tenants' => (bool) ($data['can_access_all_tenants'] ?? false),
+                ];
 
                 $model->roles()->attach(
                     array_fill_keys($data['roles'], $pivotData)

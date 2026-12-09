@@ -40,6 +40,7 @@ use Reporting\Services\DompdfPdfGenerator;
 use Reporting\Services\GeneratorDiscovery;
 use Reporting\Services\MpdfPdfGenerator;
 use Reporting\Utilities\CooldownChecker;
+use RuntimeException;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 use Throwable;
@@ -85,6 +86,9 @@ final class ReportingServiceProvider extends PackageServiceProvider
         });
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function packageBooted(): void
     {
         $this->registerEventListeners();
@@ -102,6 +106,9 @@ final class ReportingServiceProvider extends PackageServiceProvider
         Event::listen(ReportFailed::class, SendReportFailedNotification::class);
     }
 
+    /**
+     * @throws RuntimeException
+     */
     private function registerModelObservers(): void
     {
         $clearCache = function (): void {
@@ -145,7 +152,10 @@ final class ReportingServiceProvider extends PackageServiceProvider
                 fn (): array => $this->loadScheduledReports()
             );
         } catch (Throwable $throwable) {
-            Log::error('Failed to load scheduled reports for scheduling', ['exception' => $throwable]);
+            Log::error(
+                'Failed to load scheduled reports for scheduling',
+                ['exception' => $throwable],
+            );
 
             return;
         }

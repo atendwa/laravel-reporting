@@ -10,8 +10,16 @@ use Support\Models\User;
 
 it('links the generated report to its preview page as well as its downloads', function (): void {
     Notification::fake();
-    $user = User::query()->create(['name' => 'Jane', 'email' => 'jane@example.test', 'password' => 'secret']);
-    $history = ReportHistory::factory()->create(['triggered_by_user_id' => $user->id, 'pdf_file_path' => 'reports/a.pdf', 'csv_file_path' => 'reports/a.csv']);
+    $user = User::query()->create([
+        'name' => 'Jane',
+        'email' => 'jane@example.test',
+        'password' => 'secret',
+    ]);
+    $history = ReportHistory::factory()->create([
+        'triggered_by_user_id' => $user->id,
+        'pdf_file_path' => 'reports/a.pdf',
+        'csv_file_path' => 'reports/a.csv',
+    ]);
 
     ReportCompletedNotification::send($history->report, $history);
 

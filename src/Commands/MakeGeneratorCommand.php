@@ -103,13 +103,19 @@ final class MakeGeneratorCommand extends Command
     private function getNamespace(): string
     {
         /** @var array<int, string> $namespaces */
-        $namespaces = config('reporting.generator_namespaces', ['App\\Reports\\Generators']);
+        $namespaces = config(
+            'reporting.generator_namespaces',
+            ['App\\Reports\\Generators'],
+        );
 
         if (count($namespaces) === 1) {
             return $namespaces[0];
         }
 
-        return select('Which namespace should the generator be created in?', $namespaces);
+        return select(
+            'Which namespace should the generator be created in?',
+            $namespaces,
+        );
     }
 
     private function askIsHeavy(): bool
@@ -201,7 +207,10 @@ final class MakeGeneratorCommand extends Command
     private function getPath(string $namespace, string $name): string
     {
         /** @var array<int, string> $namespaces */
-        $namespaces = config('reporting.generator_namespaces', ['App\\Reports\\Generators']);
+        $namespaces = config(
+            'reporting.generator_namespaces',
+            ['App\\Reports\\Generators'],
+        );
 
         /** @var array<int, string> $paths */
         $paths = config('reporting.generator_paths', [app_path('Reports/Generators')]);
@@ -345,7 +354,13 @@ final class MakeGeneratorCommand extends Command
     private function resolveTenantPlaceholders(bool $isTenantAware): array
     {
         if (! $isTenantAware) {
-            return ['', '', '', '', ''];
+            return [
+                '',
+                '',
+                '',
+                '',
+                '',
+            ];
         }
 
         $imports = implode("\n", [
@@ -358,7 +373,13 @@ final class MakeGeneratorCommand extends Command
         $modifier = '$this->buildTenantModifier(),';
         $defaultParam = "'tenant_ids' => null,\n            ";
 
-        return [$imports, $interface, $trait, $modifier, $defaultParam];
+        return [
+            $imports,
+            $interface,
+            $trait,
+            $modifier,
+            $defaultParam,
+        ];
     }
 
     private function stubPath(string $stub): string

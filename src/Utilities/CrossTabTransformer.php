@@ -27,7 +27,12 @@ final readonly class CrossTabTransformer
             ->map(fn (mixed $v): string => (string) $v)
             ->all();
 
-        $staticColumns = $this->resolveStaticColumns($data, $groupRowsBy, $groupColumnsBy, $valueColumn);
+        $staticColumns = $this->resolveStaticColumns(
+            $data,
+            $groupRowsBy,
+            $groupColumnsBy,
+            $valueColumn,
+        );
 
         $grouped = $data->groupBy($groupRowsBy);
 

@@ -78,7 +78,12 @@ it('writes a cross-tab CSV with the totals first and a column per group', functi
     ]);
 
     try {
-        (new CsvGenerator)->generate(new TestGenerator, $data, $path, ['group_rows_by' => 'outlet', 'group_columns_by' => 'month', 'group_value_column' => 'total']);
+        (new CsvGenerator)->generate(
+            new TestGenerator,
+            $data,
+            $path,
+            ['group_rows_by' => 'outlet', 'group_columns_by' => 'month', 'group_value_column' => 'total'],
+        );
 
         expect(array_map(str_getcsv(...), array_filter(explode("\n", str_replace("\u{FEFF}", '', (string) file_get_contents($path))))))->toBe([
             ['Outlet', 'Region', 'Feb', 'Jan'],
@@ -101,9 +106,18 @@ it('keeps numeric group names as column headers', function (): void {
     ]);
 
     try {
-        (new CsvGenerator)->generate(new TestGenerator, $data, $path, ['group_rows_by' => 'outlet', 'group_columns_by' => 'year', 'group_value_column' => 'total']);
+        (new CsvGenerator)->generate(
+            new TestGenerator,
+            $data,
+            $path,
+            ['group_rows_by' => 'outlet', 'group_columns_by' => 'year', 'group_value_column' => 'total'],
+        );
 
-        expect(str_getcsv(explode("\n", str_replace("\u{FEFF}", '', (string) file_get_contents($path)))[0]))->toBe(['Outlet', '2025', '2026']);
+        expect(str_getcsv(explode("\n", str_replace("\u{FEFF}", '', (string) file_get_contents($path)))[0]))->toBe([
+            'Outlet',
+            '2025',
+            '2026',
+        ]);
     } finally {
         if (file_exists($path)) {
             unlink($path);
@@ -118,9 +132,16 @@ it('fills an all-capitals column such as ID from its lower-case row key', functi
     try {
         (new CsvGenerator)->generate($generator, $generator->generate([]), $path);
 
-        $rows = array_map(str_getcsv(...), array_slice(file($path, FILE_IGNORE_NEW_LINES), 1));
+        $rows = array_map(
+            str_getcsv(...),
+            array_slice(file($path, FILE_IGNORE_NEW_LINES), 1),
+        );
 
-        expect(array_map(fn (array $row): string => mb_ltrim($row[0], "\u{FEFF}"), $rows))->toBe(['1', '2', '3']);
+        expect(array_map(fn (array $row): string => mb_ltrim($row[0], "\u{FEFF}"), $rows))->toBe([
+            '1',
+            '2',
+            '3',
+        ]);
     } finally {
         if (file_exists($path)) {
             unlink($path);

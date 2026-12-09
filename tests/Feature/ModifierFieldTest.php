@@ -8,7 +8,14 @@ use Filament\Forms\Components\TextInput;
 use Reporting\Filament\Support\ModifierField;
 
 it('builds the field for each modifier type', function (string $type, string $class, bool $multiple): void {
-    $field = ModifierField::make(['name' => 'region', 'label' => 'Region', 'type' => $type, 'required' => true, 'default' => 'north', 'options' => ['north' => 'North']]);
+    $field = ModifierField::make([
+        'name' => 'region',
+        'label' => 'Region',
+        'type' => $type,
+        'required' => true,
+        'default' => 'north',
+        'options' => ['north' => 'North'],
+    ]);
 
     expect($field)->toBeInstanceOf($class)
         ->and($field->getName())->toBe('region')
@@ -17,7 +24,10 @@ it('builds the field for each modifier type', function (string $type, string $cl
         ->and($field->getDefaultState())->toBe('north');
 
     if ($field instanceof Select) {
-        expect($field->isMultiple())->toBe($multiple)->and($field->getOptions())->toBe(['north' => 'North']);
+        expect($field->isMultiple())
+            ->toBe($multiple)
+            ->and($field->getOptions())
+            ->toBe(['north' => 'North']);
     }
 })->with([
     ['date', DatePicker::class, false],

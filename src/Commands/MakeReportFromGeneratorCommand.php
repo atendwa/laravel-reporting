@@ -10,11 +10,13 @@ use function Laravel\Prompts\error;
 use function Laravel\Prompts\info;
 use function Laravel\Prompts\multiselect;
 use function Laravel\Prompts\note;
+use ReflectionException;
 use Reporting\Consts\Reporting;
 use Reporting\Contracts\TenantAwareInterface;
 use Reporting\Exceptions\GeneratorNotFoundException;
 use Reporting\Models\Report;
 use Reporting\Services\GeneratorDiscovery;
+use RuntimeException;
 
 final class MakeReportFromGeneratorCommand extends Command
 {
@@ -24,6 +26,9 @@ final class MakeReportFromGeneratorCommand extends Command
 
     protected $description = 'Interactively create Reports from discovered generators not yet in the database';
 
+    /**
+     * @throws RuntimeException
+     */
     public function handle(GeneratorDiscovery $generatorDiscovery): int
     {
         $allOptions = $generatorDiscovery->getGeneratorOptions();
@@ -82,6 +87,8 @@ final class MakeReportFromGeneratorCommand extends Command
 
     /**
      * @param  array<string, string>  $allOptions
+     *
+     * @throws RuntimeException
      */
     private function regenerate(GeneratorDiscovery $generatorDiscovery, array $allOptions): int
     {
@@ -94,7 +101,10 @@ final class MakeReportFromGeneratorCommand extends Command
             $report->forceDelete();
         });
 
-        $created = $this->createReports($generatorDiscovery, collect(array_keys($allOptions)));
+        $created = $this->createReports(
+            $generatorDiscovery,
+            collect(array_keys($allOptions)),
+        );
 
         $this->printCreated($generatorDiscovery, $created);
 
@@ -128,11 +138,14 @@ final class MakeReportFromGeneratorCommand extends Command
      */
     private function createReports(GeneratorDiscovery $generatorDiscovery, Collection $classes): Collection
     {
-        return $classes->map(fn (string $class): Report => $this->createReport($generatorDiscovery, $class));
+        return $classes->map(
+            fn (string $class): Report => $this->createReport($generatorDiscovery, $class)
+        );
     }
 
     /**
      * @throws GeneratorNotFoundException
+     * @throws ReflectionException
      */
     private function createReport(GeneratorDiscovery $generatorDiscovery, string $selectedClass): Report
     {

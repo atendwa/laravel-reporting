@@ -6,6 +6,8 @@ namespace Reporting\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use InvalidArgumentException;
+use ReflectionException;
 use Reporting\Consts\Reporting;
 use Reporting\Contracts\TenantAwareInterface;
 use Reporting\Exceptions\GeneratorNotFoundException;
@@ -15,6 +17,7 @@ use Reporting\Filament\Resources\ReportResource;
 use Reporting\Models\Report;
 use Reporting\Models\ReportingSchedule;
 use Reporting\Services\GeneratorDiscovery;
+use Symfony\Component\Console\Exception\CommandNotFoundException;
 
 final class SetupCommand extends Command
 {
@@ -25,6 +28,8 @@ final class SetupCommand extends Command
 
     /**
      * @throws GeneratorNotFoundException
+     * @throws InvalidArgumentException
+     * @throws ReflectionException
      */
     public function handle(GeneratorDiscovery $generatorDiscovery): int
     {
@@ -37,6 +42,10 @@ final class SetupCommand extends Command
         return self::SUCCESS;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws CommandNotFoundException
+     */
     private function generateShieldPermissions(): void
     {
         $this->components->info('Generating Shield permissions...');
@@ -61,6 +70,9 @@ final class SetupCommand extends Command
         }
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     private function seedSchedules(): void
     {
         $this->components->info('Seeding default schedules...');
@@ -108,6 +120,8 @@ final class SetupCommand extends Command
 
     /**
      * @throws GeneratorNotFoundException
+     * @throws InvalidArgumentException
+     * @throws ReflectionException
      */
     private function registerGenerators(GeneratorDiscovery $generatorDiscovery): void
     {
