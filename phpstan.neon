@@ -3,8 +3,10 @@ includes:
     - phpstan-baseline.neon
 
 parameters:
-    level: 6
+    level: max
+    reportUnmatchedIgnoredErrors: false
     paths:
         - src
+        - tests
     excludePaths:
         - src/Database/Factories

@@ -21,7 +21,10 @@ final class CleanupReportsCommand extends Command
     {
         $days = (int) $this->option('days');
 
-        $result = spin(fn (): array => $this->performCleanup($days), 'Cleaning up old reports...');
+        $result = spin(
+            fn (): array => $this->performCleanup($days),
+            'Cleaning up old reports...',
+        );
 
         info(sprintf('Deleted %d report histories older than ', $result['count']) . $days . ' days.');
         info(sprintf('Freed %d bytes of storage.', $result['size']));
@@ -50,7 +53,10 @@ final class CleanupReportsCommand extends Command
                 });
             });
 
-        return ['count' => $count, 'size' => $size];
+        return [
+            'count' => $count,
+            'size' => $size,
+        ];
     }
 
     private function deleteFiles(ReportHistory $reportHistory, string $disk): int

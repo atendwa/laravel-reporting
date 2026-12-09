@@ -7,6 +7,7 @@ namespace Reporting\Support;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Reporting\Models\Report;
+use RuntimeException;
 
 final class Access
 {
@@ -23,6 +24,8 @@ final class Access
 
     /**
      * @param  class-string  $model
+     *
+     * @throws RuntimeException
      */
     public static function allows(string $ability, string $model): bool
     {
@@ -39,6 +42,9 @@ final class Access
 
         $roles = $user->roles()->pluck('roles.id');
 
-        return Report::query()->withoutGlobalScopes()->whereHas('roles', fn (Builder $query) => $query->whereIn('roles.id', $roles))->exists();
+        return Report::query()
+            ->withoutGlobalScopes()
+            ->whereHas('roles', fn (Builder $query) => $query->whereIn('roles.id', $roles))
+            ->exists();
     }
 }

@@ -11,6 +11,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Component;
 use Filament\Support\Exceptions\Cancel;
+use ReflectionException;
 use Reporting\Contracts\TenantAwareInterface;
 use Reporting\Exceptions\GeneratorNotFoundException;
 use Reporting\Filament\Support\ModifierField;
@@ -48,6 +49,7 @@ final class GenerateReportAction extends Action
      * @return array<int, Component>
      *
      * @throws GeneratorNotFoundException
+     * @throws ReflectionException
      */
     private function buildModifierForm(Report $report): array
     {
@@ -104,6 +106,7 @@ final class GenerateReportAction extends Action
      * @param  array<string, mixed>  $data
      *
      * @throws GeneratorNotFoundException
+     * @throws ReflectionException
      */
     private function handleGeneration(Report $report, array $data): mixed
     {

@@ -17,7 +17,9 @@ use Filament\Support\SupportServiceProvider;
 use Filament\Tables\TablesServiceProvider;
 use Filament\Widgets\WidgetsServiceProvider;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Testing\PendingCommand;
 use Livewire\LivewireServiceProvider;
+use LogicException;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Reporting\Providers\ReportingServiceProvider;
 use Spatie\Permission\PermissionServiceProvider;
@@ -28,6 +30,9 @@ class TestCase extends Orchestra
 {
     public const PANEL_ID = 'reporting-test';
 
+    /**
+     * @throws LogicException
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -43,6 +48,18 @@ class TestCase extends Orchestra
         Factory::guessFactoryNamesUsing(
             fn (string $modelName): string => 'Reporting\\Database\\Factories\\' . class_basename($modelName) . 'Factory'
         );
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $parameters
+     *
+     * @throws LogicException
+     */
+    public function artisan($command, $parameters = []): PendingCommand
+    {
+        $pending = parent::artisan($command, $parameters);
+
+        return $pending instanceof PendingCommand ? $pending : throw new LogicException('Expected a pending command.');
     }
 
     /**

@@ -66,7 +66,12 @@ final readonly class FileGenerator
         $relativePath = $this->directory() . '/' . $baseName . '.csv';
 
         $this->ensureDirectoryExists();
-        $this->csvGenerator->generate($generator, $data, $this->fullPath($relativePath), $groupingConfig);
+        $this->csvGenerator->generate(
+            $generator,
+            $data,
+            $this->fullPath($relativePath),
+            $groupingConfig,
+        );
 
         return $relativePath;
     }

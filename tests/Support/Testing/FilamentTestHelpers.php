@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Support\Testing;
 
 use Illuminate\Support\Facades\Auth;
+use RuntimeException;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Support\Models\User;
@@ -14,6 +15,8 @@ class FilamentTestHelpers
     /**
      * Creates and logs in a user with every permission the reporting-plugin resources check for,
      * so Filament resource tests can exercise every page without tripping their policies.
+     *
+     * @throws RuntimeException
      */
     public static function actingAsAuthorisedUser(): User
     {

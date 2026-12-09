@@ -22,6 +22,7 @@ use Reporting\Jobs\GenerateReportJob;
 use Reporting\Models\ReportHistory;
 use Reporting\Support\Access;
 use Reporting\Support\Navigation;
+use RuntimeException;
 
 final class ReportHistoryResource extends Resource
 {
@@ -152,6 +153,9 @@ final class ReportHistoryResource extends Resource
         );
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public static function canAccess(): bool
     {
         return Access::allows('viewAny', ReportHistory::class);

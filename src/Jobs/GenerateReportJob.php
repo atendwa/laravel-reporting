@@ -48,7 +48,12 @@ final class GenerateReportJob implements //    ShouldBeUnique,
      */
     public function handle(ReportExecutor $reportExecutor): void
     {
-        $reportExecutor->execute($this->report, $this->modifiers, $this->userId, $this->source);
+        $reportExecutor->execute(
+            $this->report,
+            $this->modifiers,
+            $this->userId,
+            $this->source,
+        );
     }
 
     //    public function uniqueId(): string

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Livewire;
 use PHPUnit\Framework\Assert as PHPUnit;
+use PHPUnit\Framework\ExpectationFailedException;
+use RuntimeException;
 
 /**
  * Generic smoke tests for a Filament resource: exercises whichever of the index/create/edit/view
@@ -26,6 +28,9 @@ final readonly class FilamentResourceTester
         public bool $testSearch = true,
     ) {}
 
+    /**
+     * @throws RuntimeException
+     */
     public function assertIndexPageLoads(): void
     {
         $record = $this->factoryClass::new()->create();
@@ -37,10 +42,17 @@ final readonly class FilamentResourceTester
         }
     }
 
+    /**
+     * @throws ExpectationFailedException
+     * @throws RuntimeException
+     */
     public function assertCreatePageWorksIfAvailable(): void
     {
         if (! $this->resourceClass::hasPage('create')) {
-            PHPUnit::assertFalse($this->resourceClass::hasPage('create'), 'The resource offers no create page.');
+            PHPUnit::assertFalse(
+                $this->resourceClass::hasPage('create'),
+                'The resource offers no create page.',
+            );
 
             return;
         }
@@ -48,10 +60,17 @@ final readonly class FilamentResourceTester
         Livewire::test($this->createPageClass())->assertSuccessful();
     }
 
+    /**
+     * @throws ExpectationFailedException
+     * @throws RuntimeException
+     */
     public function assertEditPageWorksIfAvailable(): void
     {
         if (! $this->resourceClass::hasPage('edit')) {
-            PHPUnit::assertFalse($this->resourceClass::hasPage('edit'), 'The resource offers no edit page.');
+            PHPUnit::assertFalse(
+                $this->resourceClass::hasPage('edit'),
+                'The resource offers no edit page.',
+            );
 
             return;
         }
@@ -61,10 +80,17 @@ final readonly class FilamentResourceTester
         Livewire::test($this->editPageClass(), ['record' => $record->getKey()])->assertSuccessful();
     }
 
+    /**
+     * @throws ExpectationFailedException
+     * @throws RuntimeException
+     */
     public function assertViewPageWorksIfAvailable(): void
     {
         if (! $this->resourceClass::hasPage('view')) {
-            PHPUnit::assertFalse($this->resourceClass::hasPage('view'), 'The resource offers no view page.');
+            PHPUnit::assertFalse(
+                $this->resourceClass::hasPage('view'),
+                'The resource offers no view page.',
+            );
 
             return;
         }

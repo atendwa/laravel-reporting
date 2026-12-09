@@ -38,7 +38,11 @@ it('says so when no report uses the generator', function (): void {
 });
 
 it('streams the CSV of a report that has no PDF', function (): void {
-    Report::factory()->create(['generator_class' => TestGenerator::class, 'is_heavy' => false, 'generate_pdf' => false]);
+    Report::factory()->create([
+        'generator_class' => TestGenerator::class,
+        'is_heavy' => false,
+        'generate_pdf' => false,
+    ]);
 
     $response = downloadReport(TestGenerator::class);
     $history = ReportHistory::query()->sole();
@@ -49,7 +53,11 @@ it('streams the CSV of a report that has no PDF', function (): void {
 });
 
 it('streams the PDF when it is asked for and was produced', function (): void {
-    Report::factory()->create(['generator_class' => TestGenerator::class, 'is_heavy' => false, 'generate_pdf' => true]);
+    Report::factory()->create([
+        'generator_class' => TestGenerator::class,
+        'is_heavy' => false,
+        'generate_pdf' => true,
+    ]);
 
     $response = downloadReport(TestGenerator::class, ['_format' => 'pdf']);
 
@@ -59,7 +67,10 @@ it('streams the PDF when it is asked for and was produced', function (): void {
 });
 
 it('tells the user when the report fails', function (): void {
-    Report::factory()->create(['generator_class' => 'App\\Reports\\Generators\\Missing', 'is_heavy' => false]);
+    Report::factory()->create([
+        'generator_class' => 'App\\Reports\\Generators\\Missing',
+        'is_heavy' => false,
+    ]);
 
     expect(downloadReport('App\\Reports\\Generators\\Missing'))->toBeNull();
 
@@ -67,7 +78,12 @@ it('tells the user when the report fails', function (): void {
 });
 
 it('tells the user when the run produced no file', function (): void {
-    Report::factory()->create(['generator_class' => TestGenerator::class, 'is_heavy' => false, 'generate_csv' => false, 'generate_pdf' => false]);
+    Report::factory()->create([
+        'generator_class' => TestGenerator::class,
+        'is_heavy' => false,
+        'generate_csv' => false,
+        'generate_pdf' => false,
+    ]);
 
     expect(downloadReport(TestGenerator::class))->toBeNull();
 

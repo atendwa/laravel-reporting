@@ -93,7 +93,9 @@ final class MpdfPdfGenerator implements PdfGeneratorContract
         $static = $pivoted['static_columns'];
         $groups = $pivoted['column_groups'];
 
-        $rows = collect($pivoted['rows'])->map(fn (array $row, string|int $rowKey): string => $this->groupedRowHtml((string) $rowKey, $row, $static, $groups, $formatter))->implode('');
+        $rows = collect($pivoted['rows'])
+            ->map(fn (array $row, string|int $rowKey): string => $this->groupedRowHtml((string) $rowKey, $row, $static, $groups, $formatter))
+            ->implode('');
 
         $mpdf->WriteHTML('<table><thead><tr>' . $this->groupedHeadHtml(Str::headline($groupingConfig['group_rows_by']), $static, $groups) . '</tr></thead><tbody>'
             . $rows . $this->groupedTotalsHtml($pivoted['aggregates'], $static, $groups, $formatter) . '</tbody></table>');
@@ -189,7 +191,10 @@ final class MpdfPdfGenerator implements PdfGeneratorContract
         $path = config('reporting.pdf_font.path');
 
         if (blank($name) || blank($path) || ! is_file($path)) {
-            return ['family' => 'Arial, Helvetica, sans-serif', 'mpdf_config' => []];
+            return [
+                'family' => 'Arial, Helvetica, sans-serif',
+                'mpdf_config' => [],
+            ];
         }
 
         return [
@@ -206,7 +211,11 @@ final class MpdfPdfGenerator implements PdfGeneratorContract
 
     private function buildCss(string $fontFamily): string
     {
-        return str_replace('%font%', $fontFamily, (string) file_get_contents(__DIR__ . '/../../resources/css/mpdf.css'));
+        return str_replace(
+            '%font%',
+            $fontFamily,
+            (string) file_get_contents(__DIR__ . '/../../resources/css/mpdf.css'),
+        );
     }
 
     /**

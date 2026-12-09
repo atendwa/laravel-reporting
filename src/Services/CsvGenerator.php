@@ -57,7 +57,12 @@ final class CsvGenerator
      */
     private function generateGrouped(Collection $data, string $fullPath, array $groupingConfig): void
     {
-        $pivoted = (new CrossTabTransformer)->pivot($data, $groupingConfig['group_rows_by'], $groupingConfig['group_columns_by'], $groupingConfig['group_value_column']);
+        $pivoted = (new CrossTabTransformer)->pivot(
+            $data,
+            $groupingConfig['group_rows_by'],
+            $groupingConfig['group_columns_by'],
+            $groupingConfig['group_value_column'],
+        );
         $rowLabel = Str::headline($groupingConfig['group_rows_by']);
         $writer = SimpleExcelWriter::create($fullPath);
 
@@ -93,6 +98,8 @@ final class CsvGenerator
      */
     private function mapRowToHeaders(array $row, array $headers): array
     {
-        return collect($headers)->mapWithKeys(fn (string $header): array => [$header => RowValue::for($row, $header)])->all();
+        return collect($headers)
+            ->mapWithKeys(fn (string $header): array => [$header => RowValue::for($row, $header)])
+            ->all();
     }
 }

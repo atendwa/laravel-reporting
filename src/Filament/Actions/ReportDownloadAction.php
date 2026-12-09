@@ -11,6 +11,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use ReflectionException;
 use Reporting\Exceptions\GeneratorNotFoundException;
 use Reporting\Filament\Support\ModifierField;
 use Reporting\Models\Report;
@@ -69,6 +70,7 @@ final class ReportDownloadAction
      * @return array<int, DatePicker|Select|TextInput>
      *
      * @throws GeneratorNotFoundException
+     * @throws ReflectionException
      */
     private static function buildSchema(string $generatorClass, array $presetModifiers = []): array
     {
@@ -105,7 +107,11 @@ final class ReportDownloadAction
         $report = Report::query()->where('generator_class', $generatorClass)->first();
 
         if (! $report) {
-            return self::warn('Report Not Found', sprintf('No report configured for generator "%s".', class_basename($generatorClass)), danger: true);
+            return self::warn(
+                'Report Not Found',
+                sprintf('No report configured for generator "%s".', class_basename($generatorClass)),
+                danger: true,
+            );
         }
 
         $format = $data['_format'] ?? ($report->generate_pdf ? 'pdf' : 'csv');
@@ -114,7 +120,11 @@ final class ReportDownloadAction
         try {
             $history = app(ReportExecutor::class)->execute($report, $data, auth()->id());
         } catch (Throwable $throwable) {
-            return self::warn('Report Generation Failed', $throwable->getMessage(), danger: true);
+            return self::warn(
+                'Report Generation Failed',
+                $throwable->getMessage(),
+                danger: true,
+            );
         }
 
         return match (true) {
@@ -151,6 +161,7 @@ final class ReportDownloadAction
      * @return array<int, DatePicker|Select|TextInput>
      *
      * @throws GeneratorNotFoundException
+     * @throws ReflectionException
      */
     private static function buildModifierFields(Report $report, array $presetModifiers = []): array
     {

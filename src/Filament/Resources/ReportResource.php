@@ -30,6 +30,7 @@ use Reporting\Models\Report;
 use Reporting\Services\GeneratorDiscovery;
 use Reporting\Support\Access;
 use Reporting\Support\Navigation;
+use RuntimeException;
 
 final class ReportResource extends Resource
 {
@@ -177,6 +178,9 @@ final class ReportResource extends Resource
             ->withoutGlobalScopes();
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public static function canAccess(): bool
     {
         return Access::allows('viewAny', Report::class);

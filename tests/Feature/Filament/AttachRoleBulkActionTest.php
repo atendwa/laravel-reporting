@@ -37,7 +37,11 @@ it('attaches a role to every selected report, keeping the roles they already hav
 
 it('shows the action to super admins only', function (): void {
     $role = Role::findOrCreate('Reader');
-    $user = User::query()->create(['name' => 'Reader', 'email' => 'reader@example.test', 'password' => 'secret']);
+    $user = User::query()->create([
+        'name' => 'Reader',
+        'email' => 'reader@example.test',
+        'password' => 'secret',
+    ]);
     $user->givePermissionTo(Permission::findOrCreate('ViewAny:Report'));
     $user->assignRole($role);
     ReportFactory::new()->create()->roles()->attach($role);

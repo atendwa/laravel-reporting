@@ -13,8 +13,14 @@ use Support\Models\User;
 
 function reportingUser(string ...$permissions): User
 {
-    $user = User::query()->create(['name' => 'Reader', 'email' => uniqid() . '@example.test', 'password' => 'secret']);
-    collect($permissions)->each(fn (string $permission) => $user->givePermissionTo(Permission::findOrCreate($permission)));
+    $user = User::query()->create([
+        'name' => 'Reader',
+        'email' => uniqid() . '@example.test',
+        'password' => 'secret',
+    ]);
+    collect($permissions)->each(
+        fn (string $permission) => $user->givePermissionTo(Permission::findOrCreate($permission))
+    );
 
     return $user;
 }
@@ -58,5 +64,8 @@ it('still opens everything to a super admin', function (): void {
     $user->assignRole(Role::findOrCreate('super_admin'));
     $this->actingAs($user);
 
-    expect(ReportResource::canAccess())->toBeTrue()->and(EditReport::canAccess())->toBeTrue();
+    expect(ReportResource::canAccess())
+        ->toBeTrue()
+        ->and(EditReport::canAccess())
+        ->toBeTrue();
 });

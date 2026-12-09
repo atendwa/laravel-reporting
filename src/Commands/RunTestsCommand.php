@@ -44,7 +44,10 @@ final class RunTestsCommand extends Command
 
         if (! $this->option('no-coverage')) {
             when($coverageScore !== null, fn () => info('Coverage: ' . $coverageScore));
-            when($coverageScore === null, fn () => warning('Could not extract coverage score.'));
+            when(
+                $coverageScore === null,
+                fn () => warning('Could not extract coverage score.'),
+            );
         }
 
         return $exitCode;

@@ -11,6 +11,9 @@ final class SendReportCompletedNotification
 {
     public function handle(ReportGenerated $reportGenerated): void
     {
-        ReportCompletedNotification::send($reportGenerated->report, $reportGenerated->history);
+        ReportCompletedNotification::send(
+            $reportGenerated->report,
+            $reportGenerated->history,
+        );
     }
 }
