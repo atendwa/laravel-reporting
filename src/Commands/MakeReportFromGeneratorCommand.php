@@ -6,6 +6,7 @@ namespace Reporting\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use function Laravel\Prompts\error;
 use function Laravel\Prompts\info;
 use function Laravel\Prompts\multiselect;
@@ -96,15 +97,17 @@ final class MakeReportFromGeneratorCommand extends Command
 
         note('Dropping ' . $existing . ' report(s) and all associated histories...');
 
-        Report::query()->each(function (Report $report): void {
-            $report->histories()->forceDelete();
-            $report->forceDelete();
-        });
+        $created = DB::transaction(function () use ($generatorDiscovery, $allOptions): Collection {
+            Report::query()->each(function (Report $report): void {
+                $report->histories()->forceDelete();
+                $report->forceDelete();
+            });
 
-        $created = $this->createReports(
-            $generatorDiscovery,
-            collect(array_keys($allOptions)),
-        );
+            return $this->createReports(
+                $generatorDiscovery,
+                collect(array_keys($allOptions)),
+            );
+        });
 
         $this->printCreated($generatorDiscovery, $created);
 

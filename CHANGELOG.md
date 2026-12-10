@@ -4,6 +4,8 @@ All notable changes to `atendwa/laravel-reporting` will be documented here.
 
 ## Unreleased
 
+- `make:report-from-generator --regenerate` drops and re-registers the reports in one transaction, so a failure part-way
+  keeps the existing reports instead of leaving none.
 - The "Report Generated" notification has a Preview button that opens the PDF preview, next to the downloads.
 
 ## v0.1.7
