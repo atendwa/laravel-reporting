@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Reporting\Support;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
 use Reporting\Models\Report;
 use RuntimeException;
@@ -32,17 +33,24 @@ final class Access
         return self::isAdministrator() || (auth()->check() && Gate::allows($ability, $model) && self::hasReports());
     }
 
-    public static function hasReports(): bool
+    /**
+     * @return array<int, int|string>
+     */
+    public static function roleIds(): array
     {
         $user = auth()->user();
+        $relation = $user !== null && method_exists($user, 'roles') ? $user->roles() : null;
 
-        if ($user === null || ! method_exists($user, 'roles')) {
-            return false;
-        }
+        return $relation instanceof Relation
+            ? $relation->pluck('roles.id')->filter(fn (mixed $id): bool => is_int($id) || is_string($id))->values()->all()
+            : [];
+    }
 
-        $roles = $user->roles()->pluck('roles.id');
+    public static function hasReports(): bool
+    {
+        $roles = self::roleIds();
 
-        return Report::query()
+        return $roles !== [] && Report::query()
             ->withoutGlobalScopes()
             ->whereHas('roles', fn (Builder $query) => $query->whereIn('roles.id', $roles))
             ->exists();

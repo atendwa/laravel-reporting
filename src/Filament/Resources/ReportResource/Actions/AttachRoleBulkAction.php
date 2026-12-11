@@ -10,6 +10,7 @@ use Filament\Forms\Components\Toggle;
 use Illuminate\Database\Eloquent\Collection;
 use Reporting\Models\Report;
 use Reporting\Support\Access;
+use Reporting\Support\Scalar;
 use Spatie\Permission\Models\Role;
 
 final class AttachRoleBulkAction extends BulkAction
@@ -28,7 +29,7 @@ final class AttachRoleBulkAction extends BulkAction
                     ->options(fn (): array => Role::query()->orderBy('name')->pluck('name', 'id')->all()),
                 Toggle::make('can_access_all_tenants')->label('Can run these reports across all teams')->default(false),
             ])
-            ->action(fn (Collection $records, array $data) => $this->attach($records, $data))
+            ->action(fn (Collection $records, array $data) => $this->attach($records, Scalar::keyed($data)))
             ->successNotificationTitle('Role attached to the selected reports.')
             ->deselectRecordsAfterCompletion();
     }
@@ -40,12 +41,12 @@ final class AttachRoleBulkAction extends BulkAction
 
     /**
      * @param  Collection<int, Report>  $records
-     * @param  array{role_id: int|string, can_access_all_tenants?: bool}  $data
+     * @param  array<string, mixed>  $data
      */
     private function attach(Collection $records, array $data): void
     {
         $records->each(fn (Report $report): array => $report->roles()->syncWithoutDetaching([
-            (int) $data['role_id'] => ['can_access_all_tenants' => (bool) ($data['can_access_all_tenants'] ?? false)],
+            Scalar::integer($data['role_id'] ?? null) => ['can_access_all_tenants' => (bool) ($data['can_access_all_tenants'] ?? false)],
         ]));
 
         $this->success();

@@ -30,6 +30,7 @@ use Reporting\Models\Report;
 use Reporting\Services\GeneratorDiscovery;
 use Reporting\Support\Access;
 use Reporting\Support\Navigation;
+use Reporting\Support\Scalar;
 use RuntimeException;
 
 final class ReportResource extends Resource
@@ -164,12 +165,11 @@ final class ReportResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $user = auth()->user();
-        $roles = $user?->roles->pluck('id')->toArray();
+        $roles = Access::roleIds();
 
         return parent::getEloquentQuery()
             ->when(
-                ! $user->hasRole('super_admin'),
+                ! Access::isAdministrator(),
                 fn (Builder $builder) => $builder->whereHas('roles', function (Builder $builder) use ($roles): void {
                     $builder->whereIn('roles.id', $roles);
                 })
@@ -195,7 +195,7 @@ final class ReportResource extends Resource
             ->unique(ignoreRecord: true)
             ->reactive()
             ->afterStateUpdated(function ($state, callable $set): void {
-                if ($state === null) {
+                if (! is_string($state)) {
                     return;
                 }
 
@@ -220,7 +220,7 @@ final class ReportResource extends Resource
             ->nullable()
             ->helperText(
                 'Minutes to wait between generations for heavy reports. Defaults to '
-                . config('reporting.default_cooldown_minutes', 30) . ' minutes.'
+                . Scalar::integer(config('reporting.default_cooldown_minutes', 30), 30) . ' minutes.'
             );
     }
 }

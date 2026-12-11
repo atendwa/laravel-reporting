@@ -17,6 +17,7 @@ use Reporting\Filament\Support\ModifierField;
 use Reporting\Models\Report;
 use Reporting\Services\GeneratorDiscovery;
 use Reporting\Services\ReportExecutor;
+use Reporting\Support\Scalar;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -57,7 +58,7 @@ final class ReportDownloadAction
             ->modalHeading('Download Report')
             ->modalSubmitActionLabel('Download')
             ->schema(fn (): array => self::buildSchema($generatorClass, $presetModifiers))
-            ->action(fn (array $data): mixed => self::handleDownload($generatorClass, $data, $presetModifiers));
+            ->action(fn (array $data): mixed => self::handleDownload($generatorClass, Scalar::keyed($data), $presetModifiers));
     }
 
     /**
@@ -118,7 +119,7 @@ final class ReportDownloadAction
         unset($data['_format']);
 
         try {
-            $history = app(ReportExecutor::class)->execute($report, $data, auth()->id());
+            $history = app(ReportExecutor::class)->execute($report, $data, Scalar::integerOrNull(auth()->id()));
         } catch (Throwable $throwable) {
             return self::warn(
                 'Report Generation Failed',
@@ -174,10 +175,10 @@ final class ReportDownloadAction
         $generator = $generatorDiscovery->resolve($report->generator_class);
 
         return collect($generator->getModifiers())
-            ->reject(fn (array $modifier): bool => array_key_exists($modifier['name'], $presetModifiers))
+            ->reject(fn (array $modifier): bool => array_key_exists(Scalar::text($modifier['name']), $presetModifiers))
             ->map(fn (array $modifier): DatePicker|Select|TextInput => ModifierField::make($modifier))
             ->filter()
             ->values()
-            ->toArray();
+            ->all();
     }
 }

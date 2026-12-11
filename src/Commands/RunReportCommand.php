@@ -10,6 +10,7 @@ use function Laravel\Prompts\info;
 use Reporting\Consts\Reporting;
 use Reporting\Jobs\GenerateReportJob;
 use Reporting\Models\Report;
+use Reporting\Support\Scalar;
 use Reporting\Utilities\CooldownChecker;
 
 final class RunReportCommand extends Command
@@ -55,7 +56,7 @@ final class RunReportCommand extends Command
 
     private function findReport(): ?Report
     {
-        return Report::query()->find($this->argument('report'));
+        return Report::query()->whereKey($this->argument('report'))->first();
     }
 
     /**
@@ -69,9 +70,11 @@ final class RunReportCommand extends Command
             return [];
         }
 
-        $decoded = json_decode((string) $raw, associative: true);
+        $decoded = json_decode(Scalar::text($raw), associative: true);
 
-        return is_array($decoded) ? $decoded : [];
+        return is_array($decoded)
+            ? collect($decoded)->mapWithKeys(fn (mixed $value, int|string $key): array => [(string) $key => $value])->all()
+            : [];
     }
 
     private function shouldCheckCooldown(Report $report, CooldownChecker $cooldownChecker): bool

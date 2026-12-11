@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Reporting\Utilities;
 
 use Reporting\Contracts\GeneratorInterface;
+use Reporting\Support\Scalar;
 
 final class ModifierDisplayValues
 {
@@ -19,10 +20,10 @@ final class ModifierDisplayValues
 
         return collect($modifiers)->mapWithKeys(function (mixed $value, string|int $key) use ($definitions): array {
             $definition = $definitions->get($key);
-            $label = $definition['label'] ?? ucfirst(str_replace('_', ' ', (string) $key));
+            $label = Scalar::text(data_get($definition, 'label'), ucfirst(str_replace('_', ' ', (string) $key)));
 
             return [
-                $label => $this->display($value, $definition['options'] ?? []),
+                $label => $this->display($value, (array) data_get($definition, 'options', [])),
             ];
         })->all();
     }
@@ -33,7 +34,7 @@ final class ModifierDisplayValues
     private function display(mixed $value, array $options): string
     {
         return collect(is_array($value) ? $value : [$value])
-            ->map(fn (mixed $item): string => (string) ($options[$item] ?? $item))
+            ->map(fn (mixed $item): string => Scalar::text(is_int($item) || is_string($item) ? ($options[$item] ?? $item) : $item))
             ->implode(', ');
     }
 }

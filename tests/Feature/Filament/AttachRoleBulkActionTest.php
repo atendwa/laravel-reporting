@@ -20,19 +20,21 @@ it('attaches a role to every selected report, keeping the roles they already hav
     FilamentTestHelpers::actingAsAuthorisedUser();
     $kept = Role::findOrCreate('Manager');
     $accountant = Role::findOrCreate('Accountant');
-    $reports = ReportFactory::new()->count(3)->create();
-    $reports->first()->roles()->attach($kept);
+    $reports = ReportFactory::new()->createMany(3);
+    $reports->firstOrFail()->roles()->attach($kept);
 
     Livewire::test(ListReports::class)
         ->callTableBulkAction('attach_role', $reports, ['role_id' => $accountant->id, 'can_access_all_tenants' => true])
         ->assertHasNoTableBulkActionErrors();
 
     foreach ($reports as $report) {
-        expect($report->fresh()->roles->pluck('name'))->toContain('Accountant');
+        expect($report->refresh()->roles->pluck('name'))->toContain('Accountant');
     }
 
-    expect($reports->first()->fresh()->roles->pluck('name'))->toContain('Manager')
-        ->and((bool) $reports->first()->fresh()->roles->firstWhere('name', 'Accountant')->pivot->can_access_all_tenants)->toBeTrue();
+    $first = $reports->firstOrFail()->refresh();
+
+    expect($first->roles->pluck('name'))->toContain('Manager')
+        ->and((bool) data_get($first->roles->firstWhere('name', 'Accountant'), 'pivot.can_access_all_tenants'))->toBeTrue();
 });
 
 it('shows the action to super admins only', function (): void {
@@ -44,7 +46,7 @@ it('shows the action to super admins only', function (): void {
     ]);
     $user->givePermissionTo(Permission::findOrCreate('ViewAny:Report'));
     $user->assignRole($role);
-    ReportFactory::new()->create()->roles()->attach($role);
+    ReportFactory::new()->createOne()->roles()->attach($role);
     $this->actingAs($user);
 
     Livewire::test(ListReports::class)->assertTableBulkActionHidden('attach_role');

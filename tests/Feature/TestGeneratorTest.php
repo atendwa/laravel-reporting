@@ -2,13 +2,11 @@
 
 declare(strict_types=1);
 
-use Reporting\Contracts\GeneratorInterface;
 use Reporting\Generator\TestGenerator;
+use Reporting\Services\GeneratorDiscovery;
 
-it('implements GeneratorInterface', function (): void {
-    $generator = new TestGenerator;
-
-    expect($generator)->toBeInstanceOf(GeneratorInterface::class);
+it('is recognised as a generator', function (): void {
+    expect((new GeneratorDiscovery)->isValidGenerator(TestGenerator::class))->toBeTrue();
 });
 
 it('returns report name', function (): void {
@@ -28,7 +26,6 @@ it('returns headers', function (): void {
     $generator = new TestGenerator;
 
     expect($generator->getHeaders())
-        ->toBeArray()
         ->toHaveCount(5)
         ->toContain('ID', 'Name', 'Category');
 });
@@ -58,7 +55,6 @@ it('returns modifiers definition', function (): void {
     $modifiers = $generator->getModifiers();
 
     expect($modifiers)
-        ->toBeArray()
         ->toHaveCount(3);
 
     expect($modifiers[0]['name'])->toBe('date_from');
@@ -79,7 +75,6 @@ it('returns default parameters', function (): void {
     $generator = new TestGenerator;
 
     expect($generator->getDefaultParameters())
-        ->toBeArray()
         ->toHaveKeys(['category', 'date_from', 'date_to']);
 });
 

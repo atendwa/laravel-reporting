@@ -29,7 +29,7 @@ it('opens reports to someone with the permission and a report linked to one of t
     $user = reportingUser('ViewAny:Report', 'ViewAny:ReportHistory');
     $role = Role::findOrCreate('Accountant');
     $user->assignRole($role);
-    ReportFactory::new()->create()->roles()->attach($role);
+    ReportFactory::new()->createOne()->roles()->attach($role);
     $this->actingAs($user);
 
     expect(ReportResource::canAccess())->toBeTrue()
@@ -42,7 +42,7 @@ it('keeps reports closed to someone without the permission, even with a report l
     $user = reportingUser();
     $role = Role::findOrCreate('Accountant');
     $user->assignRole($role);
-    ReportFactory::new()->create()->roles()->attach($role);
+    ReportFactory::new()->createOne()->roles()->attach($role);
     $this->actingAs($user);
 
     expect(ReportResource::canAccess())->toBeFalse()

@@ -28,7 +28,7 @@ it('dispatches to the reports queue', function (): void {
 
     GenerateReportJob::dispatch($report, ['category' => 'Alpha']);
 
-    Queue::assertPushed(GenerateReportJob::class, fn ($job): bool => $job->report->id === $report->id
+    Queue::assertPushed(GenerateReportJob::class, fn (GenerateReportJob $job): bool => $job->report->id === $report->id
         && $job->modifiers === ['category' => 'Alpha']);
 });
 //

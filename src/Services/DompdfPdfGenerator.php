@@ -13,6 +13,7 @@ use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use Reporting\Contracts\GeneratorInterface;
 use Reporting\Contracts\PdfGeneratorContract;
+use Reporting\Support\Scalar;
 use Reporting\Utilities\CrossTabTransformer;
 use Reporting\Utilities\ModifierDisplayValues;
 use RuntimeException;
@@ -96,12 +97,12 @@ final class DompdfPdfGenerator implements PdfGeneratorContract
      */
     private function generateFlatPdf(GeneratorInterface $generator, Collection $data, array $modifiers, string $fullPath, string $orientation): void
     {
-        $chunks = $data->chunk((int) config('reporting.pdf_chunk_size', 500));
+        $chunks = $data->chunk(Scalar::integer(config('reporting.pdf_chunk_size', 500), 500));
 
         if ($chunks->count() <= 1) {
             $this->renderChunk(
                 $generator,
-                $chunks->first() ?? collect(),
+                $chunks->first() ?? $data->take(0),
                 $modifiers,
                 $fullPath,
                 $orientation,

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Reporting\Utilities;
 
+use Reporting\Support\Scalar;
+
 final readonly class NumericFormatter
 {
     /**
@@ -15,16 +17,16 @@ final readonly class NumericFormatter
     public function format(mixed $value): string
     {
         if (! $this->isNumeric($value)) {
-            return (string) $value;
+            return Scalar::text($value);
         }
 
-        $numeric = (float) $value;
+        $numeric = Scalar::float($value);
 
-        if ((float) (int) $numeric === $numeric && ! str_contains((string) $value, '.')) {
+        if ((float) (int) $numeric === $numeric && ! str_contains(Scalar::text($value), '.')) {
             return number_format((int) $numeric);
         }
 
-        return number_format((float) $value, 2);
+        return number_format($numeric, 2);
     }
 
     public function isNumeric(mixed $value): bool

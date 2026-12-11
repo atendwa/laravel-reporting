@@ -37,7 +37,9 @@ use Reporting\Database\Factories\ReportHistoryFactory;
 #[UseFactory(factoryClass: ReportHistoryFactory::class)]
 final class ReportHistory extends Model
 {
+    /** @use HasFactory<ReportHistoryFactory> */
     use HasFactory;
+
     use HasPluginPrefixedTableName;
     use IsPrunable;
     use ModelFactoryHelpers;

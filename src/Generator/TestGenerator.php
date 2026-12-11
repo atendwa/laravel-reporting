@@ -16,6 +16,7 @@ final class TestGenerator implements GeneratorInterface
      */
     public function generate(array $modifiers): Collection
     {
+        /** @var Collection<int, array<string, mixed>> $rows */
         $rows = collect([
             [
                 'id' => 1,

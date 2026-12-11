@@ -112,7 +112,7 @@ final class MakeGeneratorCommand extends Command
             return $namespaces[0];
         }
 
-        return select(
+        return (string) select(
             'Which namespace should the generator be created in?',
             $namespaces,
         );

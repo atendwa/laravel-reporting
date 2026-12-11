@@ -6,6 +6,7 @@ namespace Reporting\Providers;
 
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -39,6 +40,7 @@ use Reporting\Policies\ReportPolicy;
 use Reporting\Services\DompdfPdfGenerator;
 use Reporting\Services\GeneratorDiscovery;
 use Reporting\Services\MpdfPdfGenerator;
+use Reporting\Support\Scalar;
 use Reporting\Utilities\CooldownChecker;
 use RuntimeException;
 use Spatie\LaravelPackageTools\Package;
@@ -76,7 +78,7 @@ final class ReportingServiceProvider extends PackageServiceProvider
         $this->app->singleton(GeneratorDiscovery::class);
         $this->app->singleton(CooldownChecker::class);
 
-        $this->app->bind(PdfGeneratorContract::class, function ($app): PdfGeneratorContract {
+        $this->app->bind(PdfGeneratorContract::class, function (Application $app): PdfGeneratorContract {
             $engine = config('reporting.pdf_engine', 'dompdf');
 
             return match ($engine) {
@@ -172,7 +174,7 @@ final class ReportingServiceProvider extends PackageServiceProvider
     }
 
     /**
-     * @return array<int, array{report_id: int, cron: string, timezone: string}>
+     * @return array<int, array{report_id: int, cron: string, timezone: string, name: string}>
      */
     private function loadScheduledReports(): array
     {
@@ -182,10 +184,10 @@ final class ReportingServiceProvider extends PackageServiceProvider
             ->where('is_active', operator: true)
             ->with('schedule')->get()
             ->map(fn (ReportSchedule $reportSchedule): array => [
-                'cron' => $reportSchedule->schedule->cron_expression,
-                'timezone' => $reportSchedule->schedule->timezone,
+                'cron' => Scalar::text($reportSchedule->schedule?->cron_expression),
+                'timezone' => Scalar::text($reportSchedule->schedule?->timezone),
                 'report_id' => $reportSchedule->report_id,
-                'name' => $reportSchedule->schedule->name,
-            ])->toArray();
+                'name' => Scalar::text($reportSchedule->schedule?->name),
+            ])->values()->all();
     }
 }

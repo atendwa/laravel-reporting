@@ -41,7 +41,5 @@ it('throws exception for invalid generator', function (): void {
 it('clears cache without error', function (): void {
     $generatorDiscovery = app(GeneratorDiscovery::class);
 
-    $generatorDiscovery->clearCache();
-
-    expect(value: true)->toBeTrue();
+    expect(fn () => $generatorDiscovery->clearCache())->not->toThrow(Throwable::class);
 });

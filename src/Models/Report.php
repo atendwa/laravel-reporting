@@ -45,7 +45,9 @@ use Spatie\Permission\Models\Role;
 #[UsePolicy(class: ReportPolicy::class)]
 final class Report extends Model
 {
+    /** @use HasFactory<ReportFactory> */
     use HasFactory;
+
     use HasPluginPrefixedTableName;
     use IsPrunable;
     use ModelFactoryHelpers;
@@ -95,6 +97,9 @@ final class Report extends Model
         return filled($this->group_rows_by) && filled($this->group_columns_by);
     }
 
+    /**
+     * @return HasMany<ReportHistory, $this>
+     */
     public function latestHistory(): HasMany
     {
         return $this->histories()->latest()->limit(1);

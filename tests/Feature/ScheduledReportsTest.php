@@ -16,11 +16,11 @@ use Symfony\Component\Console\Output\NullOutput;
  */
 function scheduledReportCommands(): array
 {
-    return collect(app(Schedule::class)->events())
+    return array_values(collect(app(Schedule::class)->events())
         ->map(fn (ScheduledEvent $event): string => (string) $event->command)
         ->filter(fn (string $command): bool => str_contains($command, 'reporting:run'))
         ->values()
-        ->all();
+        ->all());
 }
 
 function startCommand(string $name): void

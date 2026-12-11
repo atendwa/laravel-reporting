@@ -10,6 +10,7 @@ use function Laravel\Prompts\info;
 use function Laravel\Prompts\spin;
 use Reporting\Consts\Reporting;
 use Reporting\Models\ReportHistory;
+use Reporting\Support\Scalar;
 
 final class CleanupReportsCommand extends Command
 {
@@ -40,7 +41,7 @@ final class CleanupReportsCommand extends Command
         $cutoff = now()->subDays($days);
         $count = 0;
         $size = 0;
-        $disk = (string) config('reporting.disk', 'local');
+        $disk = Scalar::text(config('reporting.disk', 'local'), 'local');
 
         ReportHistory::query()
             ->select(['id', 'csv_file_path', 'pdf_file_path'])

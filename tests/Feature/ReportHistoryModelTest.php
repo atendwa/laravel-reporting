@@ -9,9 +9,8 @@ use Reporting\Models\ReportHistory;
 it('creates history via factory', function (): void {
     $history = ReportHistory::factory()->create();
 
-    expect($history)
-        ->toBeInstanceOf(ReportHistory::class)
-        ->status->toBe(ReportStatus::STATUS_PENDING);
+    expect($history->exists)->toBeTrue()
+        ->and($history->status)->toBe(ReportStatus::STATUS_PENDING);
 });
 
 it('creates completed history', function (): void {
@@ -39,7 +38,7 @@ it('belongs to a report', function (): void {
     $report = Report::factory()->create();
     $history = ReportHistory::factory()->for($report)->create();
 
-    expect($history->report->id)->toBe($report->id);
+    expect($history->report?->id)->toBe($report->id);
 });
 
 it('formats execution time in milliseconds', function (): void {
@@ -79,7 +78,7 @@ it('casts modifiers as array', function (): void {
         'modifiers' => ['category' => 'Alpha'],
     ]);
 
-    expect($history->fresh()->modifiers)
+    expect($history->refresh()->modifiers)
         ->toBeArray()
         ->toMatchArray(['category' => 'Alpha']);
 });
