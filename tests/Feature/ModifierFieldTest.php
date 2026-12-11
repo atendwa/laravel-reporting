@@ -17,7 +17,7 @@ it('builds the field for each modifier type', function (string $type, string $cl
         'options' => ['north' => 'North'],
     ]);
 
-    expect($field)->toBeInstanceOf($class)
+    expect($field::class)->toBe($class)
         ->and($field->getName())->toBe('region')
         ->and($field->getLabel())->toBe('Region')
         ->and($field->isRequired())->toBeTrue()
@@ -41,7 +41,7 @@ it('builds the field for each modifier type', function (string $type, string $cl
 it('falls back to a text field named after the modifier', function (): void {
     $field = ModifierField::make(['name' => 'reference']);
 
-    expect($field)->toBeInstanceOf(TextInput::class)
+    expect($field::class)->toBe(TextInput::class)
         ->and($field->getLabel())->toBe('reference')
         ->and($field->isRequired())->toBeFalse();
 });

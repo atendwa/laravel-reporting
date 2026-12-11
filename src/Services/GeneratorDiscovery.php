@@ -79,7 +79,9 @@ final class GeneratorDiscovery
             throw GeneratorNotFoundException::forClass($class);
         }
 
-        return app($class);
+        $generator = app($class);
+
+        return $generator instanceof GeneratorInterface ? $generator : throw GeneratorNotFoundException::forClass($class);
     }
 
     /**

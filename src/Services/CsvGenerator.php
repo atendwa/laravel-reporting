@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Reporting\Contracts\GeneratorInterface;
 use Reporting\Support\RowValue;
+use Reporting\Support\Scalar;
 use Reporting\Utilities\CrossTabTransformer;
 use Spatie\SimpleExcel\SimpleExcelWriter;
 
@@ -43,7 +44,7 @@ final class CsvGenerator
         $headers = $generator->getHeaders();
 
         $data
-            ->chunk((int) config('reporting.chunk_size', 1000))
+            ->chunk(Scalar::integer(config('reporting.chunk_size', 1000), 1000))
             ->each(fn (Collection $chunk) => $chunk->each(
                 fn (array $row): SimpleExcelWriter => $simpleExcelWriter->addRow($this->mapRowToHeaders($row, $headers))
             ));

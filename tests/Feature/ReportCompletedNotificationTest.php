@@ -21,9 +21,9 @@ it('links the generated report to its preview page as well as its downloads', fu
         'csv_file_path' => 'reports/a.csv',
     ]);
 
-    ReportCompletedNotification::send($history->report, $history);
+    ReportCompletedNotification::send($history->report()->firstOrFail(), $history);
 
-    Notification::assertSentTo($user, DatabaseNotification::class, fn (DatabaseNotification $notification): bool => collect($notification->data['actions'])->pluck('url', 'name')->all() === [
+    Notification::assertSentTo($user, DatabaseNotification::class, fn (DatabaseNotification $notification): bool => collect((array) ($notification->data['actions'] ?? []))->pluck('url', 'name')->all() === [
         'preview_pdf' => route('reporting.preview', $history),
         'download_pdf' => route('reporting.download.pdf', $history),
         'download_csv' => route('reporting.download.csv', $history),

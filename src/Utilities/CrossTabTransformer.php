@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Reporting\Utilities;
 
 use Illuminate\Support\Collection;
+use Reporting\Support\Scalar;
 
 final readonly class CrossTabTransformer
 {
@@ -16,7 +17,7 @@ final readonly class CrossTabTransformer
      * @return array{
      *   column_groups: array<int, string>,
      *   aggregates: array<string, float>,
-     *   rows: array<string, array<string, float|string>>,
+     *   rows: array<string, array<string, mixed>>,
      *   static_columns: array<int, string>,
      * }
      */
@@ -24,7 +25,7 @@ final readonly class CrossTabTransformer
     {
         $columnGroups = $data
             ->pluck($groupColumnsBy)->unique()->sort()->values()
-            ->map(fn (mixed $v): string => (string) $v)
+            ->map(fn (mixed $v): string => Scalar::text($v))
             ->all();
 
         $staticColumns = $this->resolveStaticColumns(
@@ -39,12 +40,12 @@ final readonly class CrossTabTransformer
         $rows = [];
 
         foreach ($grouped as $rowKey => $items) {
-            $row = $this->buildStaticValues($items->first(), $staticColumns);
+            $row = $this->buildStaticValues($items->first() ?? [], $staticColumns);
 
             foreach ($columnGroups as $columnGroup) {
-                $row[$columnGroup] = $items
+                $row[$columnGroup] = Scalar::float($items
                     ->where($groupColumnsBy, $columnGroup)
-                    ->sum($valueColumn);
+                    ->sum($valueColumn));
             }
 
             $rows[(string) $rowKey] = $row;
@@ -103,7 +104,7 @@ final readonly class CrossTabTransformer
     }
 
     /**
-     * @param  array<string, array<string, float|string>>  $rows
+     * @param  array<string, array<string, mixed>>  $rows
      * @param  array<int, string>  $columnGroups
      *
      * @return array<string, float>
@@ -116,7 +117,7 @@ final readonly class CrossTabTransformer
             $aggregates[$columnGroup] = 0.0;
 
             foreach ($rows as $row) {
-                $aggregates[$columnGroup] += (float) ($row[$columnGroup] ?? 0);
+                $aggregates[$columnGroup] += Scalar::float($row[$columnGroup] ?? 0);
             }
         }
 

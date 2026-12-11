@@ -18,9 +18,12 @@ beforeEach(function (): void {
     Report::query()->forceDelete();
 });
 
+/**
+ * @param  array<string, mixed>  $data
+ */
 function downloadReport(string $generator, array $data = []): mixed
 {
-    return Closure::bind(fn (): mixed => self::handleDownload($generator, $data), null, ReportDownloadAction::class)();
+    return (new ReflectionMethod(ReportDownloadAction::class, 'handleDownload'))->invoke(null, $generator, $data);
 }
 
 function streamed(StreamedResponse $response): string
@@ -47,9 +50,10 @@ it('streams the CSV of a report that has no PDF', function (): void {
     $response = downloadReport(TestGenerator::class);
     $history = ReportHistory::query()->sole();
 
-    expect($response)->toBeInstanceOf(StreamedResponse::class)
-        ->and($response->headers->get('Content-Type'))->toBe('text/csv')
-        ->and(streamed($response))->toBe(Storage::disk('local')->get($history->csv_file_path));
+    throw_unless($response instanceof StreamedResponse, RuntimeException::class, 'The CSV was not streamed.');
+
+    expect($response->headers->get('Content-Type'))->toBe('text/csv')
+        ->and(streamed($response))->toBe(Storage::disk('local')->get((string) $history->csv_file_path));
 });
 
 it('streams the PDF when it is asked for and was produced', function (): void {
@@ -61,8 +65,9 @@ it('streams the PDF when it is asked for and was produced', function (): void {
 
     $response = downloadReport(TestGenerator::class, ['_format' => 'pdf']);
 
-    expect($response)->toBeInstanceOf(StreamedResponse::class)
-        ->and($response->headers->get('Content-Type'))->toBe('application/pdf')
+    throw_unless($response instanceof StreamedResponse, RuntimeException::class, 'The PDF was not streamed.');
+
+    expect($response->headers->get('Content-Type'))->toBe('application/pdf')
         ->and(streamed($response))->toStartWith('%PDF');
 });
 

@@ -13,6 +13,7 @@ use Mpdf\Output\Destination;
 use Reporting\Contracts\GeneratorInterface;
 use Reporting\Contracts\PdfGeneratorContract;
 use Reporting\Support\RowValue;
+use Reporting\Support\Scalar;
 use Reporting\Utilities\CrossTabTransformer;
 use Reporting\Utilities\ModifierDisplayValues;
 use Reporting\Utilities\NumericFormatter;
@@ -120,7 +121,7 @@ final class MpdfPdfGenerator implements PdfGeneratorContract
     private function groupedRowHtml(string $rowKey, array $row, array $static, array $groups, NumericFormatter $formatter): string
     {
         return '<tr><td>' . e($rowKey) . '</td>'
-            . collect($static)->map(fn (string $column): string => '<td>' . e((string) ($row[$column] ?? '')) . '</td>')->implode('')
+            . collect($static)->map(fn (string $column): string => '<td>' . e(Scalar::text($row[$column] ?? '')) . '</td>')->implode('')
             . collect($groups)->map(fn (string|int $group): string => '<td class="numeric">' . e($formatter->format($row[$group] ?? 0)) . '</td>')->implode('')
             . '</tr>';
     }
@@ -143,7 +144,7 @@ final class MpdfPdfGenerator implements PdfGeneratorContract
     private function writeFlatTable(Mpdf $mpdf, GeneratorInterface $generator, Collection $data): void
     {
         $headers = $generator->getHeaders();
-        $chunkSize = (int) config('reporting.pdf_chunk_size', 500);
+        $chunkSize = Scalar::integer(config('reporting.pdf_chunk_size', 500), 500);
         $numericFormatter = new NumericFormatter;
         $numericColumns = $this->detectNumericColumns($data, $headers);
 
@@ -187,10 +188,10 @@ final class MpdfPdfGenerator implements PdfGeneratorContract
      */
     private function resolveFont(): array
     {
-        $name = config('reporting.pdf_font.name');
-        $path = config('reporting.pdf_font.path');
+        $name = Scalar::text(config('reporting.pdf_font.name'));
+        $path = Scalar::text(config('reporting.pdf_font.path'));
 
-        if (blank($name) || blank($path) || ! is_file($path)) {
+        if ($name === '' || $path === '' || ! is_file($path)) {
             return [
                 'family' => 'Arial, Helvetica, sans-serif',
                 'mpdf_config' => [],
@@ -283,15 +284,15 @@ final class MpdfPdfGenerator implements PdfGeneratorContract
             $value = RowValue::for($row, $header);
             $isNumeric = $numericColumns[$header] ?? false;
 
-            return '<td' . ($isNumeric ? ' class="numeric"' : '') . '>' . e($isNumeric ? $numericFormatter->format($value) : (string) $value) . '</td>';
+            return '<td' . ($isNumeric ? ' class="numeric"' : '') . '>' . e($isNumeric ? $numericFormatter->format($value) : Scalar::text($value)) . '</td>';
         })->implode('') . '</tr>')->implode('');
     }
 
     private function buildLogoHtml(): string
     {
-        $logoPath = config('reporting.logo_path');
+        $logoPath = Scalar::text(config('reporting.logo_path'));
 
-        if (blank($logoPath) || ! file_exists($logoPath)) {
+        if ($logoPath === '' || ! file_exists($logoPath)) {
             return '';
         }
 

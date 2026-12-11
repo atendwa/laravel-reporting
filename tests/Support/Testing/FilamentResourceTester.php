@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Support\Testing;
 
+use Filament\Resources\Resource;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Livewire;
@@ -18,8 +19,8 @@ use RuntimeException;
 final readonly class FilamentResourceTester
 {
     /**
-     * @param  class-string  $resourceClass
-     * @param  class-string<Factory<Model>>  $factoryClass
+     * @param  class-string<resource>  $resourceClass
+     * @param  class-string<Factory<covariant Model>>  $factoryClass
      */
     public function __construct(
         public string $resourceClass,
@@ -33,7 +34,7 @@ final readonly class FilamentResourceTester
      */
     public function assertIndexPageLoads(): void
     {
-        $record = $this->factoryClass::new()->create();
+        $record = $this->factoryClass::new()->createOne();
 
         $component = Livewire::test($this->indexPageClass())->assertSuccessful();
 
@@ -75,7 +76,7 @@ final readonly class FilamentResourceTester
             return;
         }
 
-        $record = $this->factoryClass::new()->create();
+        $record = $this->factoryClass::new()->createOne();
 
         Livewire::test($this->editPageClass(), ['record' => $record->getKey()])->assertSuccessful();
     }
@@ -95,7 +96,7 @@ final readonly class FilamentResourceTester
             return;
         }
 
-        $record = $this->factoryClass::new()->create();
+        $record = $this->factoryClass::new()->createOne();
 
         Livewire::test($this->viewPageClass(), ['record' => $record->getKey()])->assertSuccessful();
     }
@@ -105,7 +106,9 @@ final readonly class FilamentResourceTester
      */
     private function indexPageClass(): string
     {
-        return $this->resourceClass::getPages()['index']->getPage();
+        $page = $this->resourceClass::getPages()['index']->getPage();
+
+        return class_exists($page) ? $page : throw new RuntimeException($page . ' does not exist.');
     }
 
     /**
@@ -113,7 +116,9 @@ final readonly class FilamentResourceTester
      */
     private function createPageClass(): string
     {
-        return $this->resourceClass::getPages()['create']->getPage();
+        $page = $this->resourceClass::getPages()['create']->getPage();
+
+        return class_exists($page) ? $page : throw new RuntimeException($page . ' does not exist.');
     }
 
     /**
@@ -121,7 +126,9 @@ final readonly class FilamentResourceTester
      */
     private function editPageClass(): string
     {
-        return $this->resourceClass::getPages()['edit']->getPage();
+        $page = $this->resourceClass::getPages()['edit']->getPage();
+
+        return class_exists($page) ? $page : throw new RuntimeException($page . ' does not exist.');
     }
 
     /**
@@ -129,6 +136,8 @@ final readonly class FilamentResourceTester
      */
     private function viewPageClass(): string
     {
-        return $this->resourceClass::getPages()['view']->getPage();
+        $page = $this->resourceClass::getPages()['view']->getPage();
+
+        return class_exists($page) ? $page : throw new RuntimeException($page . ' does not exist.');
     }
 }

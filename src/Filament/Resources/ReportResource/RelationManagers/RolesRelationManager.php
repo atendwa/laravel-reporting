@@ -14,6 +14,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Reporting\Models\Report;
+use Reporting\Support\Scalar;
 use Spatie\Permission\Models\Role;
 
 final class RolesRelationManager extends RelationManager
@@ -50,13 +51,13 @@ final class RolesRelationManager extends RelationManager
             ])
             ->recordActions([
                 Action::make('toggleCrossTenantAccess')
-                    ->label(fn (Role $role): string => $role->pivot->can_access_all_tenants
+                    ->label(fn (Role $role): string => (bool) data_get($role, 'pivot.can_access_all_tenants')
                         ? 'Revoke Cross-Tenant Access'
                         : 'Grant Cross-Tenant Access')
-                    ->icon(fn (Role $role): string => $role->pivot->can_access_all_tenants
+                    ->icon(fn (Role $role): string => (bool) data_get($role, 'pivot.can_access_all_tenants')
                         ? 'heroicon-o-lock-closed'
                         : 'heroicon-o-globe-alt')
-                    ->color(fn (Role $role): string => $role->pivot->can_access_all_tenants
+                    ->color(fn (Role $role): string => (bool) data_get($role, 'pivot.can_access_all_tenants')
                         ? 'warning'
                         : 'gray')
                     ->requiresConfirmation()
@@ -64,7 +65,7 @@ final class RolesRelationManager extends RelationManager
                         /** @var Report $model */
                         $model = $this->getOwnerRecord();
 
-                        $newValue = ! $role->pivot->can_access_all_tenants;
+                        $newValue = ! (bool) data_get($role, 'pivot.can_access_all_tenants');
 
                         $model->roles()->updateExistingPivot($role->id, [
                             'can_access_all_tenants' => $newValue,
@@ -81,7 +82,7 @@ final class RolesRelationManager extends RelationManager
     }
 
     /**
-     * @return array<int, string>
+     * @return array<array-key, string>
      */
     private function getAvailableRoles(): array
     {
@@ -93,6 +94,7 @@ final class RolesRelationManager extends RelationManager
         return Role::query()
             ->whereNotIn('id', $existingRoleIds)
             ->pluck('name', 'id')
+            ->map(fn (mixed $name): string => Scalar::text($name))
             ->all();
     }
 
@@ -125,7 +127,7 @@ final class RolesRelationManager extends RelationManager
                 ];
 
                 $model->roles()->attach(
-                    array_fill_keys($data['roles'], $pivotData)
+                    array_fill_keys(array_map(fn (mixed $role): string => Scalar::text($role), (array) ($data['roles'] ?? [])), $pivotData)
                 );
 
                 Notification::make()

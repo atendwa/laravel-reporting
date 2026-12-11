@@ -26,7 +26,9 @@ use Reporting\Database\Factories\ReportScheduleFactory;
 #[UseFactory(factoryClass: ReportScheduleFactory::class)]
 final class ReportSchedule extends Model
 {
+    /** @use HasFactory<ReportScheduleFactory> */
     use HasFactory;
+
     use HasPluginPrefixedTableName;
     use IsPrunable;
     use ModelFactoryHelpers;

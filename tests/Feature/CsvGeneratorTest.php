@@ -56,7 +56,7 @@ it('generates csv with empty data', function (): void {
 
     try {
         $csvGenerator = new CsvGenerator;
-        $csvGenerator->generate($generator, collect(), $path);
+        $csvGenerator->generate($generator, reportRows(), $path);
 
         expect(file_exists($path))->toBeTrue();
 
@@ -71,7 +71,7 @@ it('generates csv with empty data', function (): void {
 
 it('writes a cross-tab CSV with the totals first and a column per group', function (): void {
     $path = sys_get_temp_dir() . '/test_grouped_' . uniqid() . '.csv';
-    $data = collect([
+    $data = reportRows([
         ['outlet' => 'Main', 'month' => 'Jan', 'region' => 'North', 'total' => 100],
         ['outlet' => 'Main', 'month' => 'Feb', 'region' => 'North', 'total' => 50],
         ['outlet' => 'Kiosk', 'month' => 'Jan', 'region' => 'South', 'total' => 25],
@@ -100,7 +100,7 @@ it('writes a cross-tab CSV with the totals first and a column per group', functi
 
 it('keeps numeric group names as column headers', function (): void {
     $path = sys_get_temp_dir() . '/test_grouped_years_' . uniqid() . '.csv';
-    $data = collect([
+    $data = reportRows([
         ['outlet' => 'Main', 'year' => 2025, 'total' => 10],
         ['outlet' => 'Main', 'year' => 2026, 'total' => 20],
     ]);
@@ -134,10 +134,10 @@ it('fills an all-capitals column such as ID from its lower-case row key', functi
 
         $rows = array_map(
             str_getcsv(...),
-            array_slice(file($path, FILE_IGNORE_NEW_LINES), 1),
+            array_slice(file($path, FILE_IGNORE_NEW_LINES) ?: [], 1),
         );
 
-        expect(array_map(fn (array $row): string => mb_ltrim($row[0], "\u{FEFF}"), $rows))->toBe([
+        expect(array_map(fn (array $row): string => mb_ltrim((string) $row[0], "\u{FEFF}"), $rows))->toBe([
             '1',
             '2',
             '3',

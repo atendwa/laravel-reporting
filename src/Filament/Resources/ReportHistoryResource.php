@@ -22,6 +22,7 @@ use Reporting\Jobs\GenerateReportJob;
 use Reporting\Models\ReportHistory;
 use Reporting\Support\Access;
 use Reporting\Support\Navigation;
+use Reporting\Support\Scalar;
 use RuntimeException;
 
 final class ReportHistoryResource extends Resource
@@ -141,6 +142,9 @@ final class ReportHistoryResource extends Resource
         ];
     }
 
+    /**
+     * @return Builder<ReportHistory>
+     */
     public static function getEloquentQuery(): Builder
     {
         $reports = ReportResource::getEloquentQuery()->pluck('id');
@@ -183,9 +187,9 @@ final class ReportHistoryResource extends Resource
             ->visible(fn (ReportHistory $reportHistory): bool => self::isCompletedWith($reportHistory, 'csv_file_path'))
             ->action(fn (ReportHistory $reportHistory) => response()->streamDownload(
                 function () use ($reportHistory): void {
-                    $disk = (string) config('reporting.disk', 'local');
+                    $disk = Scalar::text(config('reporting.disk', 'local'), 'local');
 
-                    echo Storage::disk($disk)->get($reportHistory->csv_file_path);
+                    echo Storage::disk($disk)->get(Scalar::text($reportHistory->csv_file_path));
                 },
                 basename((string) $reportHistory->csv_file_path),
                 ['Content-Type' => 'text/csv'],
@@ -201,9 +205,9 @@ final class ReportHistoryResource extends Resource
             ->visible(fn (ReportHistory $reportHistory): bool => self::isCompletedWith($reportHistory, 'pdf_file_path'))
             ->action(fn (ReportHistory $reportHistory) => response()->streamDownload(
                 function () use ($reportHistory): void {
-                    $disk = (string) config('reporting.disk', 'local');
+                    $disk = Scalar::text(config('reporting.disk', 'local'), 'local');
 
-                    echo Storage::disk($disk)->get($reportHistory->pdf_file_path);
+                    echo Storage::disk($disk)->get(Scalar::text($reportHistory->pdf_file_path));
                 },
                 basename((string) $reportHistory->pdf_file_path),
                 ['Content-Type' => 'application/pdf'],

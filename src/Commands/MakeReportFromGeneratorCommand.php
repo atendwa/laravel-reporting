@@ -17,6 +17,7 @@ use Reporting\Contracts\TenantAwareInterface;
 use Reporting\Exceptions\GeneratorNotFoundException;
 use Reporting\Models\Report;
 use Reporting\Services\GeneratorDiscovery;
+use Reporting\Support\Scalar;
 use RuntimeException;
 
 final class MakeReportFromGeneratorCommand extends Command
@@ -67,7 +68,7 @@ final class MakeReportFromGeneratorCommand extends Command
             /** @var array<int, string> $selected */
             $selected = multiselect(
                 label: 'Select generators to register (' . $unregistered->count() . ' available):',
-                options: $unregistered->toArray(),
+                options: $unregistered->map(fn (mixed $label): string => Scalar::text($label))->all(),
                 required: true,
                 hint: 'Space to toggle, Enter to confirm.',
             );

@@ -4,6 +4,12 @@ All notable changes to `atendwa/laravel-reporting` will be documented here.
 
 ## Unreleased
 
+- Policies type the user as Laravel's `Authorizable` (anything with `can()`) instead of any model.
+- Config values (`disk`, `directory`, chunk sizes, cooldown, font and logo paths) are read without casting errors; a
+  non-numeric chunk size falls back to its default, and `navigation.cluster` falls back to the plugin's cluster unless
+  it names a Filament cluster class.
+- Role and team lookups go through `Access`, so a host user model without `roles()`, `teams()` or `hasRole()` no
+  longer errors.
 - `make:report-from-generator --regenerate` drops and re-registers the reports in one transaction, so a failure part-way
   keeps the existing reports instead of leaving none.
 - The "Report Generated" notification has a Preview button that opens the PDF preview, next to the downloads.

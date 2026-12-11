@@ -9,11 +9,10 @@ use Reporting\Models\ReportSchedule;
 it('creates a report via factory', function (): void {
     $report = Report::factory()->create();
 
-    expect($report)
-        ->toBeInstanceOf(Report::class)
-        ->name->not->toBeNull()
-        ->generator_class->not->toBeNull()
-        ->is_active->toBeTrue();
+    expect($report->exists)->toBeTrue()
+        ->and($report->name)->not->toBeNull()
+        ->and($report->generator_class)->not->toBeNull()
+        ->and($report->is_active)->toBeTrue();
 });
 
 it('creates a heavy report', function (): void {

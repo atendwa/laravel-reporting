@@ -7,7 +7,7 @@ use Reporting\Utilities\CrossTabTransformer;
 it('pivots flat data into a cross-tab structure', function (): void {
     $transformer = new CrossTabTransformer;
 
-    $data = collect([
+    $data = reportRows([
         ['cashier' => 'Alice', 'payment_mode' => 'Cash', 'total_amount' => 100.0],
         ['cashier' => 'Alice', 'payment_mode' => 'Card', 'total_amount' => 200.0],
         ['cashier' => 'Bob', 'payment_mode' => 'Cash', 'total_amount' => 150.0],
@@ -31,7 +31,7 @@ it('pivots flat data into a cross-tab structure', function (): void {
 it('fills empty intersections with zero', function (): void {
     $transformer = new CrossTabTransformer;
 
-    $data = collect([
+    $data = reportRows([
         ['cashier' => 'Alice', 'payment_mode' => 'Cash', 'total_amount' => 100.0],
         ['cashier' => 'Bob', 'payment_mode' => 'Card', 'total_amount' => 50.0],
     ]);
@@ -45,7 +45,7 @@ it('fills empty intersections with zero', function (): void {
 it('handles single row of data', function (): void {
     $transformer = new CrossTabTransformer;
 
-    $data = collect([
+    $data = reportRows([
         ['cashier' => 'Alice', 'payment_mode' => 'Cash', 'total_amount' => 100.0],
     ]);
 
@@ -60,7 +60,7 @@ it('handles single row of data', function (): void {
 it('sums duplicate row-column intersections', function (): void {
     $transformer = new CrossTabTransformer;
 
-    $data = collect([
+    $data = reportRows([
         ['cashier' => 'Alice', 'payment_mode' => 'Cash', 'total_amount' => 100.0],
         ['cashier' => 'Alice', 'payment_mode' => 'Cash', 'total_amount' => 75.0],
     ]);
@@ -75,7 +75,7 @@ it('returns empty arrays for empty data', function (): void {
     $transformer = new CrossTabTransformer;
 
     $result = $transformer->pivot(
-        collect(),
+        reportRows(),
         'cashier',
         'payment_mode',
         'total_amount',
@@ -90,7 +90,7 @@ it('returns empty arrays for empty data', function (): void {
 it('preserves static columns that are not part of the grouping', function (): void {
     $transformer = new CrossTabTransformer;
 
-    $data = collect([
+    $data = reportRows([
         ['cashier' => 'Alice', 'payment_mode' => 'Cash', 'total_amount' => 100.0, 'department' => 'Sales'],
         ['cashier' => 'Alice', 'payment_mode' => 'Card', 'total_amount' => 200.0, 'department' => 'Sales'],
     ]);
