@@ -33,7 +33,7 @@ final class MakeReportFromGeneratorCommand extends Command
      */
     public function handle(GeneratorDiscovery $generatorDiscovery): int
     {
-        $allOptions = $generatorDiscovery->getGeneratorOptions();
+        $allOptions = $generatorDiscovery->generatorOptions();
 
         if (blank($allOptions)) {
             error('No generators found. Check your generator paths in config/reporting.php.');

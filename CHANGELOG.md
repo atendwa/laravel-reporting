@@ -4,6 +4,7 @@ All notable changes to `atendwa/laravel-reporting` will be documented here.
 
 ## Unreleased
 
+- `GeneratorDiscovery::getGeneratorOptions()` is `generatorOptions()` (A-36); the apps do not call it.
 - Policies type the user as Laravel's `Authorizable` (anything with `can()`) instead of any model.
 - Config values (`disk`, `directory`, chunk sizes, cooldown, font and logo paths) are read without casting errors; a
   non-numeric chunk size falls back to its default, and `navigation.cluster` falls back to the plugin's cluster unless

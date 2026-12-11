@@ -133,10 +133,10 @@ final readonly class FileGenerator
     {
         $disk = $this->disk();
 
-        return $this->getFileSize($disk, $csvPath) + $this->getFileSize($disk, $pdfPath);
+        return $this->fileSize($disk, $csvPath) + $this->fileSize($disk, $pdfPath);
     }
 
-    private function getFileSize(string $disk, ?string $path): int
+    private function fileSize(string $disk, ?string $path): int
     {
         if (blank($path) || ! Storage::disk($disk)->exists($path)) {
             return 0;
