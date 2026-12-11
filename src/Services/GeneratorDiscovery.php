@@ -36,7 +36,7 @@ final class GeneratorDiscovery
      *
      * @return array<string, string>
      */
-    public function getGeneratorOptions(): array
+    public function generatorOptions(): array
     {
         $options = [];
 

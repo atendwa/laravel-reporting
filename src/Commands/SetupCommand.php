@@ -127,7 +127,7 @@ final class SetupCommand extends Command
     {
         $this->components->info('Auto-registering discovered generators...');
 
-        $options = $generatorDiscovery->getGeneratorOptions();
+        $options = $generatorDiscovery->generatorOptions();
 
         if (blank($options)) {
             $this->components->warn('  No generators found. Check your generator paths in config/reporting.php.');

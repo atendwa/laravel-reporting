@@ -34,12 +34,12 @@ final class MakeGeneratorCommand extends Command
      */
     public function handle(): int
     {
-        $name = $this->getGeneratorName();
+        $name = $this->generatorName();
         $namespace = $this->getNamespace();
         $isHeavy = $this->askIsHeavy();
         $isTenantAware = $this->askIsTenantAware();
-        $reportName = $this->getReportName($name);
-        $description = $this->getReportDescription($reportName);
+        $reportName = $this->reportName($name);
+        $description = $this->reportDescription($reportName);
         $executionTime = $this->getEstimatedExecutionTime();
         $model = $this->resolveModel();
         $path = $this->getPath($namespace, $name);
@@ -80,7 +80,7 @@ final class MakeGeneratorCommand extends Command
         info('  - Register a Report: php artisan ' . Reporting::NAME . ':make:report-from-generator');
     }
 
-    private function getGeneratorName(): string
+    private function generatorName(): string
     {
         $name = $this->argument('name');
 
@@ -141,7 +141,7 @@ final class MakeGeneratorCommand extends Command
         );
     }
 
-    private function getReportName(string $className): string
+    private function reportName(string $className): string
     {
         $default = (string) Str::of($className)
             ->replaceMatches('/Generator$/', '')
@@ -155,7 +155,7 @@ final class MakeGeneratorCommand extends Command
         );
     }
 
-    private function getReportDescription(string $reportName): string
+    private function reportDescription(string $reportName): string
     {
         return text(
             label: 'Describe what this report generates:',

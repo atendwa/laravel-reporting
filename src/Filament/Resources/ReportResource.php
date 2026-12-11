@@ -190,7 +190,7 @@ final class ReportResource extends Resource
     {
         return Select::make('generator_class')
             ->label('Generator')
-            ->options(fn (): array => (new GeneratorDiscovery)->getGeneratorOptions())
+            ->options(fn (): array => (new GeneratorDiscovery)->generatorOptions())
             ->required()
             ->unique(ignoreRecord: true)
             ->reactive()
