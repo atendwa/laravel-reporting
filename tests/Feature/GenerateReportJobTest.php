@@ -49,3 +49,15 @@ it('goes on the configured queue, or the default one when none is set', function
 
     expect(new GenerateReportJob(Report::factory()->createOne())->queue)->toBe($queue);
 })->with(['reporting', null]);
+
+it('runs a job that was queued under the old namespace', function (): void {
+    $job = serialize(new GenerateReportJob(Report::factory()->createOne(), ['category' => 'Alpha']));
+    $old = str_replace(
+        ['O:40:"Atendwa\\Reporting\\Jobs\\', 's:31:"Atendwa\\Reporting\\Models\\Report"'],
+        ['O:32:"Reporting\\Jobs\\', 's:23:"Reporting\\Models\\Report"'],
+        $job,
+    );
+
+    expect($old)->not->toContain('Atendwa')
+        ->and(unserialize($old))->toBeInstanceOf(GenerateReportJob::class);
+});

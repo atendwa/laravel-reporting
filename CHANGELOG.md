@@ -4,7 +4,8 @@ All notable changes to `atendwa/laravel-reporting` will be documented here.
 
 ## Unreleased (1.0.0)
 
-- **Breaking:** the namespace is `Atendwa\Reporting\`, was `Reporting\`.
+- **Breaking:** the namespace is `Atendwa\Reporting\`, was `Reporting\`. Old class names still load, so that released migrations
+  and jobs already queued keep working; update type hints, listeners and imports in your own code.
 - **Breaking:** `reporting.queue` now takes effect. Without it, jobs use the connection's default queue. The old config
   default used the connection's name as the queue; see "Upgrading from 0.1" in the README.
 - New setting: `reporting.table_prefix`, `r_` as before.

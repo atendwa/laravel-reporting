@@ -47,7 +47,10 @@
     "autoload": {
         "psr-4": {
             "Atendwa\\Reporting\\": "src/"
-        }
+        },
+        "files": [
+            "src/legacy.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {

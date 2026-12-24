@@ -155,10 +155,9 @@ Add the `Atendwa\Reporting\Generator\Concerns\IsTenantAware` trait to limit a re
 
 ## Upgrading from 0.1
 
-1. Let the queue finish its report jobs. Jobs queued by 0.1 cannot run on 1.0.
-2. Replace the `Reporting\` namespace with `Atendwa\Reporting\` everywhere, including `bootstrap/providers.php`, old migrations and
-   published config.
-3. Check `queue` in your published `config/reporting.php`; it now takes effect. The old default,
+1. Replace the `Reporting\` namespace with `Atendwa\Reporting\` in your code, including `bootstrap/providers.php` and published
+   config. Old migrations and jobs already queued keep working, because old class names load as the new ones.
+2. Check `queue` in your published `config/reporting.php`; it now takes effect. The old default,
    `env('REPORTING_QUEUE') ?? env('QUEUE_CONNECTION')`, names a connection, not a queue: change it to `env('REPORTING_QUEUE')`.
 
 Table names, permissions, routes and commands are the same.
