@@ -2,7 +2,7 @@
 
 All notable changes to `atendwa/laravel-reporting` will be documented here.
 
-## Unreleased
+## v0.1.16 (2026-12-25)
 
 - **Security:** the preview and download links of a run (`/reporting/preview/{id}`, `/reporting/download/{id}/...`) were open
   to every signed-in user. They now need the same access as the Histories page, or to have started the run.

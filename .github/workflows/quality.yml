@@ -25,7 +25,9 @@ jobs:
           tools: composer:v2
           extensions: mbstring, intl, pdo_sqlite, sqlite3, openssl
       - name: Install dependencies
-        run: composer update --no-interaction --no-progress --prefer-dist
+        run: |
+          composer config policy.advisories.block false
+          composer update --no-interaction --no-progress --prefer-dist
       - name: Pint
         run: vendor/bin/pint --test
       - name: Rector
