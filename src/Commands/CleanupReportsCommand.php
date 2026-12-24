@@ -14,13 +14,13 @@ use Reporting\Support\Scalar;
 
 final class CleanupReportsCommand extends Command
 {
-    protected $signature = Reporting::NAME . ':prune {--days=90 : Number of days to retain}';
+    protected $signature = Reporting::NAME . ':prune {--days= : Number of days to retain (default: reporting.cleanup_days)}';
 
     protected $description = 'Delete old report histories and their files';
 
     public function handle(): int
     {
-        $days = (int) $this->option('days');
+        $days = Scalar::integer($this->option('days') ?? config('reporting.cleanup_days'), 90);
 
         $result = spin(
             fn (): array => $this->performCleanup($days),

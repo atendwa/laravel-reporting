@@ -67,25 +67,9 @@ final class ReportHistoryResource extends Resource
 
                 self::statusColumn(),
 
-                //                TextColumn::make('source')
-                //                    ->badge()
-                //                    ->color(fn (string $state): string => match ($state) {
-                //                        ReportSource::SOURCE_SCHEDULED => 'info',
-                //                        default => 'gray',
-                //                    }),
-
                 TextColumn::make('started_at')
                     ->dateTime()
                     ->sortable(),
-
-                //                TextColumn::make('execution_time_ms')
-                //                    ->label('Duration')
-                //                    ->formatStateUsing(
-                //                        fn (?int $state): string => $state !== null
-                //                        ? ($state < 1000 ? $state . 'ms' : round($state / 1000, 2) . 's')
-                //                        : '-'
-                //                    )
-                //                    ->sortable(),
 
                 TextColumn::make('row_count')
                     ->label('Rows')
@@ -102,7 +86,6 @@ final class ReportHistoryResource extends Resource
                 SelectFilter::make('source')
                     ->options(ReportSource::options()),
             ])
-
             ->recordActions([
                 self::previewPdfAction(),
                 self::downloadCsvAction(),
@@ -126,8 +109,6 @@ final class ReportHistoryResource extends Resource
                             $reportHistory->source,
                         );
                     }),
-
-                //                ViewAction::make(),
             ]);
     }
 

@@ -4,7 +4,15 @@ All notable changes to `atendwa/laravel-reporting` will be documented here.
 
 ## Unreleased
 
-- `GeneratorDiscovery::getGeneratorOptions()` is `generatorOptions()` (A-36); the apps do not call it.
+- **Security:** the preview and download links of a run (`/reporting/preview/{id}`, `/reporting/download/{id}/...`) were open
+  to every signed-in user. They now need the same access as the Histories page, or to have started the run.
+- `reporting:setup` works without Filament Shield, and with panels not called `app` (`--panel=`).
+- `reporting:make:generator` creates classes that load. They were missing `getGroup()` and had a wrong return type.
+- A generator is found as soon as it is written; the commands no longer read a stale cached list.
+- `reporting:prune` keeps `reporting.cleanup_days` days unless `--days` is given.
+- New setting: `reporting.super_admin_role`.
+- Removed `reporting:plugin:test`, which ran the application's test suite.
+- `GeneratorDiscovery::getGeneratorOptions()` is `generatorOptions()`.
 - Policies type the user as Laravel's `Authorizable` (anything with `can()`) instead of any model.
 - Config values (`disk`, `directory`, chunk sizes, cooldown, font and logo paths) are read without casting errors; a
   non-numeric chunk size falls back to its default, and `navigation.cluster` falls back to the plugin's cluster unless

@@ -11,7 +11,6 @@ use Reporting\Consts\ReportStatus;
 it('has correct feature name', function (): void {
     expect(Reporting::NAME)->toBe('reporting');
     expect(Reporting::DISPLAY_NAME)->toBe('Reporting');
-    expect(Reporting::TEST_GROUP)->toBe('reporting-plugin');
 });
 
 it('generates command names', function (): void {

@@ -7,3 +7,12 @@
 phpstan.neon export-ignore
 pint.json export-ignore
 CHANGELOG.md export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/phpinsights.php export-ignore
+/phpstan-baseline.neon export-ignore
+/phpunit.xml export-ignore
+/rector.php export-ignore
+/whisky.json export-ignore
+/.prettierrc export-ignore
+/.prettierignore export-ignore
