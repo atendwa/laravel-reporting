@@ -65,7 +65,6 @@ final class ReportResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        // minor: review form and create page as well as create test
         return $schema->components([
             TextInput::make('name')
                 ->required()
@@ -110,15 +109,11 @@ final class ReportResource extends Resource
 
             TextEntry::make('created_at')
                 ->label('Created')
-                ->state(fn (?Report $report): string => $report?->created_at?->diffForHumans() ?? '-')
-            //                ->visibleOn(['edit', 'view'])
-            ,
+                ->state(fn (?Report $report): string => $report?->created_at?->diffForHumans() ?? '-'),
 
             TextEntry::make('updated_at')
                 ->label('Last Modified')
-                ->state(fn (?Report $report): string => $report?->updated_at?->diffForHumans() ?? '-')
-            //                ->visibleOn(['edit', 'view'])
-            ,
+                ->state(fn (?Report $report): string => $report?->updated_at?->diffForHumans() ?? '-'),
         ]);
     }
 

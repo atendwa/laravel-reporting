@@ -46,6 +46,11 @@ final class {{ class }} implements GeneratorInterface{{ tenant_interface }}
         return '{{ name }}';
     }
 
+    public function getGroup(): string
+    {
+        return 'General';
+    }
+
     public function getDescription(): string
     {
         return '{{ description }}';
@@ -59,7 +64,7 @@ final class {{ class }} implements GeneratorInterface{{ tenant_interface }}
         return true;
     }
 
-    public function estimateExecutionTime(): ?int
+    public function estimateExecutionTime(): int
     {
         return {{ execution_time }};
     }

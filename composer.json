@@ -1,11 +1,12 @@
 {
     "name": "atendwa/laravel-reporting",
-    "description": "Queue-based reporting system for Laravel with Filament UI integration: generators, schedules, history, and CSV/PDF export.",
+    "description": "Reports for Filament panels: filters, CSV and PDF files, schedules, run history and access by role.",
     "type": "library",
     "license": "MIT",
     "keywords": [
         "laravel",
         "filament",
+        "filament-plugin",
         "reporting",
         "reports",
         "pdf",

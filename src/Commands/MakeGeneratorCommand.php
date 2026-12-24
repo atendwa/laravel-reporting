@@ -14,6 +14,7 @@ use function Laravel\Prompts\info;
 use function Laravel\Prompts\select;
 use function Laravel\Prompts\text;
 use Reporting\Consts\Reporting;
+use Reporting\Services\GeneratorDiscovery;
 
 final class MakeGeneratorCommand extends Command
 {
@@ -50,6 +51,7 @@ final class MakeGeneratorCommand extends Command
             return self::FAILURE;
         }
 
+        app(GeneratorDiscovery::class)->clearCache();
         $this->filesystem->ensureDirectoryExists(dirname($path));
         $this->filesystem->put($path, filled($model)
             ? $this->buildModelStub($namespace, $name, $reportName, $description, $isHeavy, $executionTime, $model, $isTenantAware)

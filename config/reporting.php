@@ -121,7 +121,8 @@ return [
     | Queue
     |--------------------------------------------------------------------------
     |
-    | Queue name for report generation jobs.
+    | Not applied yet: report jobs run on the connection's default queue. It is
+    | kept so that published config files stay valid.
     |
     */
     'queue' => env('REPORTING_QUEUE') ?? env('QUEUE_CONNECTION'),
@@ -148,6 +149,16 @@ return [
     |
     */
     'team_model' => env('REPORTING_TEAM_MODEL'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Super Admin Role
+    |--------------------------------------------------------------------------
+    |
+    | The role that sees every report, whatever its allowed roles are.
+    |
+    */
+    'super_admin_role' => env('REPORTING_SUPER_ADMIN_ROLE', 'super_admin'),
 
     /*
     |--------------------------------------------------------------------------

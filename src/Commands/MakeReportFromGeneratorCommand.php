@@ -33,6 +33,8 @@ final class MakeReportFromGeneratorCommand extends Command
      */
     public function handle(GeneratorDiscovery $generatorDiscovery): int
     {
+        $generatorDiscovery->clearCache();
+
         $allOptions = $generatorDiscovery->generatorOptions();
 
         if (blank($allOptions)) {

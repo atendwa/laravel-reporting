@@ -3,15 +3,12 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Cache;
-use Reporting\Consts\CacheKeys;
 use Reporting\Consts\Reporting;
 use Reporting\Database\Factories\ReportFactory;
-use Reporting\Generator\TestGenerator;
 use Reporting\Models\Report;
 
 it('keeps the existing reports when re-registering the generators fails part-way', function (): void {
-    Cache::put(CacheKeys::GENERATORS, [TestGenerator::class]);
+    config(['reporting.generator_paths' => [__DIR__ . '/../../src/Generator']]);
     $report = ReportFactory::new()->createOne();
     Report::creating(fn (): never => throw new RuntimeException('The database went away.'));
 

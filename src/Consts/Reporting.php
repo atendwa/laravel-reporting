@@ -15,8 +15,6 @@ final class Reporting
 
     public const string DISPLAY_NAME = 'Reporting';
 
-    public const string TEST_GROUP = 'reporting-plugin';
-
     public const array MODELS = [
         ReportSchedule::class,
         ReportHistory::class,

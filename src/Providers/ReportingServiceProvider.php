@@ -18,7 +18,6 @@ use Reporting\Commands\MakeGeneratorCommand;
 use Reporting\Commands\MakeReportFromGeneratorCommand;
 use Reporting\Commands\ResetTablesCommand;
 use Reporting\Commands\RunReportCommand;
-use Reporting\Commands\RunTestsCommand;
 use Reporting\Commands\SetupCommand;
 use Reporting\Consts\CacheKeys;
 use Reporting\Consts\CacheTtl;
@@ -68,7 +67,6 @@ final class ReportingServiceProvider extends PackageServiceProvider
                 MakeGeneratorCommand::class,
                 ResetTablesCommand::class,
                 RunReportCommand::class,
-                RunTestsCommand::class,
                 SetupCommand::class,
             ]);
     }

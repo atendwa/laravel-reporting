@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
 use Reporting\Models\Report;
+use Reporting\Models\ReportHistory;
 use RuntimeException;
 
 final class Access
@@ -20,7 +21,7 @@ final class Access
             return false;
         }
 
-        return method_exists($user, 'hasRole') && (bool) $user->hasRole('super_admin');
+        return method_exists($user, 'hasRole') && (bool) $user->hasRole(Scalar::text(config('reporting.super_admin_role'), 'super_admin'));
     }
 
     /**
@@ -31,6 +32,29 @@ final class Access
     public static function allows(string $ability, string $model): bool
     {
         return self::isAdministrator() || (auth()->check() && Gate::allows($ability, $model) && self::hasReports());
+    }
+
+    /**
+     * Whether the signed-in user may open the files of a run: the person who started it, an administrator, or anyone
+     * who can see the run on the Histories page.
+     *
+     * @throws RuntimeException
+     */
+    public static function allowsFiles(ReportHistory $reportHistory): bool
+    {
+        $userId = auth()->id();
+
+        if ($userId !== null && (string) $reportHistory->triggered_by_user_id === (string) $userId) {
+            return true;
+        }
+
+        return self::isAdministrator() || (
+            Gate::allows('viewAny', ReportHistory::class)
+            && $reportHistory->report()->whereHas(
+                'roles',
+                fn (Builder $query) => $query->whereIn('roles.id', self::roleIds()),
+            )->exists()
+        );
     }
 
     /**
