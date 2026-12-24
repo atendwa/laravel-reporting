@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Models\ReportHistory;
+use Atendwa\Reporting\Models\ReportingSchedule;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Reporting\Models\Report;
-use Reporting\Models\ReportHistory;
-use Reporting\Models\ReportingSchedule;
 
 return new class extends Migration
 {
     /**
-     * @var array<class-string<Illuminate\Database\Eloquent\Model>>
+     * @var array<class-string<Model>>
      */
     private array $models = [Report::class, ReportingSchedule::class, ReportHistory::class];
 

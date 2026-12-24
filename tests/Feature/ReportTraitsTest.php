@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Reporting\Models\Report;
+use Atendwa\Reporting\Models\Report;
 use Support\Generators\TenantAwareGenerator;
 
 it('formats report dates, showing a dash for a missing one', function (): void {

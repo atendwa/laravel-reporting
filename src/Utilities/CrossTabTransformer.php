@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Utilities;
+namespace Atendwa\Reporting\Utilities;
 
+use Atendwa\Reporting\Support\Scalar;
 use Illuminate\Support\Collection;
-use Reporting\Support\Scalar;
 
 final readonly class CrossTabTransformer
 {

@@ -2,19 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Concerns;
+namespace Atendwa\Reporting\Concerns;
+
+use Atendwa\Reporting\Support\Scalar;
 
 trait HasPluginPrefixedTableName
 {
     public function getTable(): string
     {
-        $plugin = str($this->getPluginName())->replace('_', ' ')->initials();
-
-        return str($plugin . '_' . class_basename($this))
-            ->snake()->replace('-', '_')
-            ->replace('__', '_')
-            ->plural()->toString();
+        return Scalar::text(config('reporting.table_prefix'), 'r_')
+            . str(class_basename($this))->snake()->plural()->toString();
     }
-
-    abstract protected function getPluginName(): string;
 }

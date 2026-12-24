@@ -121,11 +121,22 @@ return [
     | Queue
     |--------------------------------------------------------------------------
     |
-    | Not applied yet: report jobs run on the connection's default queue. It is
-    | kept so that published config files stay valid.
+    | The queue report jobs go on. Leave it empty for the connection's default
+    | queue. A worker must listen to the queue named here, or no report runs.
     |
     */
-    'queue' => env('REPORTING_QUEUE') ?? env('QUEUE_CONNECTION'),
+    'queue' => env('REPORTING_QUEUE'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Table Prefix
+    |--------------------------------------------------------------------------
+    |
+    | Goes in front of the reports, histories and schedules tables. Choose it
+    | before the first migration: changing it later does not rename tables.
+    |
+    */
+    'table_prefix' => 'r_',
 
     /*
     |--------------------------------------------------------------------------
@@ -143,7 +154,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | Fully-qualified class name of the tenant/team model, required only when
-    | a generator uses the Reporting\Generator\Concerns\IsTenantAware trait.
+    | a generator uses the Atendwa\Reporting\Generator\Concerns\IsTenantAware trait.
     | The model must expose an `is_default` column and, on the user model,
     | a `teams()` relation.
     |
@@ -171,7 +182,7 @@ return [
     |
     | 'cluster' — FQCN of a Filament cluster to nest the resources under.
     |             Leave null to use this package's own built-in
-    |             Reporting\Filament\Clusters\Reporting cluster.
+    |             Atendwa\Reporting\Filament\Clusters\Reporting cluster.
     |
     | 'group'   — Navigation group label. Only takes effect on resources
     |             that aren't inside a cluster, since a cluster manages its

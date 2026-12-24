@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Services;
+namespace Atendwa\Reporting\Services;
 
+use Atendwa\Reporting\Contracts\GeneratorInterface;
+use Atendwa\Reporting\Contracts\PdfGeneratorContract;
+use Atendwa\Reporting\Support\RowValue;
+use Atendwa\Reporting\Support\Scalar;
+use Atendwa\Reporting\Utilities\CrossTabTransformer;
+use Atendwa\Reporting\Utilities\ModifierDisplayValues;
+use Atendwa\Reporting\Utilities\NumericFormatter;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Mpdf\HTMLParserMode;
 use Mpdf\Mpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
-use Reporting\Contracts\GeneratorInterface;
-use Reporting\Contracts\PdfGeneratorContract;
-use Reporting\Support\RowValue;
-use Reporting\Support\Scalar;
-use Reporting\Utilities\CrossTabTransformer;
-use Reporting\Utilities\ModifierDisplayValues;
-use Reporting\Utilities\NumericFormatter;
 
 /**
  * mPDF incremental WriteHTML approach.

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Support\Generators;
 
-use Reporting\Concerns\FormatsReportDates;
-use Reporting\Contracts\TenantAwareInterface;
-use Reporting\Generator\Concerns\IsTenantAware;
+use Atendwa\Reporting\Concerns\FormatsReportDates;
+use Atendwa\Reporting\Contracts\TenantAwareInterface;
+use Atendwa\Reporting\Generator\Concerns\IsTenantAware;
 
 final class TenantAwareGenerator implements TenantAwareInterface
 {

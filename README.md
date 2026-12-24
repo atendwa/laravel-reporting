@@ -35,7 +35,7 @@ php artisan migrate
 Register the plugin:
 
 ```php
-use Reporting\Filament\Plugins\ReportingPlugin;
+use Atendwa\Reporting\Filament\Plugins\ReportingPlugin;
 
 $panel
     ->databaseNotifications()
@@ -99,7 +99,7 @@ it and by anyone who can see that run.
 ### Download from another page
 
 ```php
-use Reporting\Filament\Actions\ReportDownloadAction;
+use Atendwa\Reporting\Filament\Actions\ReportDownloadAction;
 
 ReportDownloadAction::for(MonthlySales::class, ['region' => 'north'])
 ```
@@ -115,7 +115,7 @@ A report marked heavy cannot be run again until its cooldown has passed.
 
 ### Teams
 
-Add the `Reporting\Generator\Concerns\IsTenantAware` trait to limit a report to the user's teams. Set
+Add the `Atendwa\Reporting\Generator\Concerns\IsTenantAware` trait to limit a report to the user's teams. Set
 `reporting.team_model`; that model needs an `is_default` column and your user model a `teams()` relation.
 
 ### Commands
@@ -146,12 +146,22 @@ Add the `Reporting\Generator\Concerns\IsTenantAware` trait to limit a report to 
 | `logo_path` | `REPORTING_LOGO_PATH` | none | absolute path to a logo for PDF headers |
 | `pdf_font.name`, `pdf_font.path` | `REPORTING_PDF_FONT_NAME`, `REPORTING_PDF_FONT_PATH` | mPDF's own | a TTF font; set both |
 | `cleanup_days` | | `90` | days of history `reporting:prune` keeps |
+| `queue` | `REPORTING_QUEUE` | the connection's default | queue for report jobs; a worker must listen to it |
+| `table_prefix` | | `r_` | in front of the table names; choose it before migrating |
 | `super_admin_role` | `REPORTING_SUPER_ADMIN_ROLE` | `super_admin` | role that sees every report |
 | `team_model` | `REPORTING_TEAM_MODEL` | none | for team-limited reports |
 | `navigation.cluster` | `REPORTING_NAVIGATION_CLUSTER` | the package's own | cluster to put the pages in |
 | `navigation.group` | `REPORTING_NAVIGATION_GROUP` | none | navigation group |
 
-The `queue` key has no effect yet: report jobs go on your connection's default queue.
+## Upgrading from 0.1
+
+1. Let the queue finish its report jobs. Jobs queued by 0.1 cannot run on 1.0.
+2. Replace the `Reporting\` namespace with `Atendwa\Reporting\` everywhere, including `bootstrap/providers.php`, old migrations and
+   published config.
+3. Check `queue` in your published `config/reporting.php`; it now takes effect. The old default,
+   `env('REPORTING_QUEUE') ?? env('QUEUE_CONNECTION')`, names a connection, not a queue: change it to `env('REPORTING_QUEUE')`.
+
+Table names, permissions, routes and commands are the same.
 
 ## Testing
 

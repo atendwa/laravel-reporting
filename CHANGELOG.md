@@ -2,7 +2,14 @@
 
 All notable changes to `atendwa/laravel-reporting` will be documented here.
 
-## Unreleased
+## Unreleased (1.0.0)
+
+- **Breaking:** the namespace is `Atendwa\Reporting\`, was `Reporting\`.
+- **Breaking:** `reporting.queue` now takes effect. Without it, jobs use the connection's default queue. The old config
+  default used the connection's name as the queue; see "Upgrading from 0.1" in the README.
+- New setting: `reporting.table_prefix`, `r_` as before.
+
+## Unreleased (0.1.16)
 
 - **Security:** the preview and download links of a run (`/reporting/preview/{id}`, `/reporting/download/{id}/...`) were open
   to every signed-in user. They now need the same access as the Histories page, or to have started the run.

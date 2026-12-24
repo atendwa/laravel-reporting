@@ -1,9 +1,9 @@
 <?php
 
+use Atendwa\Reporting\Database\Factories\ReportingScheduleFactory;
+use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource;
+use Atendwa\Reporting\Tests\TestCase;
 use Filament\Facades\Filament;
-use Reporting\Database\Factories\ReportingScheduleFactory;
-use Reporting\Filament\Resources\ReportingScheduleResource;
-use Reporting\Tests\TestCase;
 use function Support\Helpers\testFilamentResource;
 use Support\Testing\FilamentResourceTester;
 use Support\Testing\FilamentTestHelpers;

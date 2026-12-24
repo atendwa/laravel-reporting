@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Reporting\Utilities\CrossTabTransformer;
+use Atendwa\Reporting\Utilities\CrossTabTransformer;
 
 it('pivots flat data into a cross-tab structure', function (): void {
     $transformer = new CrossTabTransformer;

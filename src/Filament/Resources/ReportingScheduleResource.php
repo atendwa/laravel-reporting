@@ -2,8 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Resources;
+namespace Atendwa\Reporting\Filament\Resources;
 
+use Atendwa\Reporting\Concerns\ResourceAccessGate;
+use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource\Pages\CreateReportingSchedule;
+use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource\Pages\EditReportingSchedule;
+use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource\Pages\ListReportingSchedules;
+use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource\Pages\ViewReportingSchedule;
+use Atendwa\Reporting\Models\ReportingSchedule;
+use Atendwa\Reporting\Support\Access;
+use Atendwa\Reporting\Support\Navigation;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -18,14 +26,6 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Reporting\Concerns\ResourceAccessGate;
-use Reporting\Filament\Resources\ReportingScheduleResource\Pages\CreateReportingSchedule;
-use Reporting\Filament\Resources\ReportingScheduleResource\Pages\EditReportingSchedule;
-use Reporting\Filament\Resources\ReportingScheduleResource\Pages\ListReportingSchedules;
-use Reporting\Filament\Resources\ReportingScheduleResource\Pages\ViewReportingSchedule;
-use Reporting\Models\ReportingSchedule;
-use Reporting\Support\Access;
-use Reporting\Support\Navigation;
 
 final class ReportingScheduleResource extends Resource
 {

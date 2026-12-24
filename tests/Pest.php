@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use Atendwa\Reporting\Tests\TestCase;
 use Illuminate\Support\Collection;
-use Reporting\Tests\TestCase;
 
 pest()->extend(TestCase::class)->in('Feature');
 

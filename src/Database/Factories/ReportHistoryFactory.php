@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Database\Factories;
+namespace Atendwa\Reporting\Database\Factories;
 
+use Atendwa\Reporting\Consts\ReportSource;
+use Atendwa\Reporting\Consts\ReportStatus;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Models\ReportHistory;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Reporting\Consts\ReportSource;
-use Reporting\Consts\ReportStatus;
-use Reporting\Models\Report;
-use Reporting\Models\ReportHistory;
 
 /**
  * @extends Factory<ReportHistory>

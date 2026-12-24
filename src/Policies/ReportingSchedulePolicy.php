@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Policies;
+namespace Atendwa\Reporting\Policies;
 
-use Reporting\Concerns\UsesPolicySetup;
-use Reporting\Filament\Resources\ReportingScheduleResource;
+use Atendwa\Reporting\Concerns\UsesPolicySetup;
+use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource;
 
 class ReportingSchedulePolicy
 {

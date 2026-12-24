@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
+use Atendwa\Reporting\Models\ReportHistory;
+use Atendwa\Reporting\Notifications\ReportCompletedNotification;
 use Filament\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Notification;
-use Reporting\Models\ReportHistory;
-use Reporting\Notifications\ReportCompletedNotification;
 use Support\Models\User;
 
 it('links the generated report to its preview page as well as its downloads', function (): void {

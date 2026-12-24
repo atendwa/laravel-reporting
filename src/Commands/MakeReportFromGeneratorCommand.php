@@ -2,8 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Commands;
+namespace Atendwa\Reporting\Commands;
 
+use Atendwa\Reporting\Consts\Reporting;
+use Atendwa\Reporting\Contracts\TenantAwareInterface;
+use Atendwa\Reporting\Exceptions\GeneratorNotFoundException;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Services\GeneratorDiscovery;
+use Atendwa\Reporting\Support\Scalar;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -12,12 +18,6 @@ use function Laravel\Prompts\info;
 use function Laravel\Prompts\multiselect;
 use function Laravel\Prompts\note;
 use ReflectionException;
-use Reporting\Consts\Reporting;
-use Reporting\Contracts\TenantAwareInterface;
-use Reporting\Exceptions\GeneratorNotFoundException;
-use Reporting\Models\Report;
-use Reporting\Services\GeneratorDiscovery;
-use Reporting\Support\Scalar;
 use RuntimeException;
 
 final class MakeReportFromGeneratorCommand extends Command

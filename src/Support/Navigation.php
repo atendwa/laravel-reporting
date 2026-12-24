@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Support;
+namespace Atendwa\Reporting\Support;
 
+use Atendwa\Reporting\Filament\Clusters\Reporting as ReportingCluster;
 use Filament\Clusters\Cluster;
-use Reporting\Filament\Clusters\Reporting as ReportingCluster;
 
 final class Navigation
 {

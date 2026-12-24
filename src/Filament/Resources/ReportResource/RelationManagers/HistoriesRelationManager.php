@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Resources\ReportResource\RelationManagers;
+namespace Atendwa\Reporting\Filament\Resources\ReportResource\RelationManagers;
 
+use Atendwa\Reporting\Filament\Resources\ReportHistoryResource;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Table;
-use Reporting\Filament\Resources\ReportHistoryResource;
 
 final class HistoriesRelationManager extends RelationManager
 {

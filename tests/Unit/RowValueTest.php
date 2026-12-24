@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Reporting\Support\RowValue;
+use Atendwa\Reporting\Support\RowValue;
 
 it('finds a row value by the snake-case, lower-case or exact header', function (): void {
     $row = [

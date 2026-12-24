@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Concerns;
+namespace Atendwa\Reporting\Concerns;
 
+use Atendwa\Reporting\Support\Scalar;
 use Illuminate\Support\Carbon;
-use Reporting\Support\Scalar;
 
 trait FormatsReportDates
 {

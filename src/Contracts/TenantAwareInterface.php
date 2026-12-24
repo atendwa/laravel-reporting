@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Contracts;
+namespace Atendwa\Reporting\Contracts;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

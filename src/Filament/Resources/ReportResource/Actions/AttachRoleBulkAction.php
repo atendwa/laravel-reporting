@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Resources\ReportResource\Actions;
+namespace Atendwa\Reporting\Filament\Resources\ReportResource\Actions;
 
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Support\Access;
+use Atendwa\Reporting\Support\Scalar;
 use Filament\Actions\BulkAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Illuminate\Database\Eloquent\Collection;
-use Reporting\Models\Report;
-use Reporting\Support\Access;
-use Reporting\Support\Scalar;
 use Spatie\Permission\Models\Role;
 
 final class AttachRoleBulkAction extends BulkAction

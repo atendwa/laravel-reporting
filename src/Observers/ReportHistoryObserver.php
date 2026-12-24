@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Observers;
+namespace Atendwa\Reporting\Observers;
 
+use Atendwa\Reporting\Models\ReportHistory;
 use Illuminate\Support\Facades\Storage;
-use Reporting\Models\ReportHistory;
 
 final class ReportHistoryObserver
 {

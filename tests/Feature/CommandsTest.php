@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
+use Atendwa\Reporting\Consts\ReportStatus;
+use Atendwa\Reporting\Contracts\GeneratorInterface;
+use Atendwa\Reporting\Generator\TestGenerator;
+use Atendwa\Reporting\Jobs\GenerateReportJob;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Models\ReportHistory;
+use Atendwa\Reporting\Models\ReportingSchedule;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
-use Reporting\Consts\ReportStatus;
-use Reporting\Contracts\GeneratorInterface;
-use Reporting\Generator\TestGenerator;
-use Reporting\Jobs\GenerateReportJob;
-use Reporting\Models\Report;
-use Reporting\Models\ReportHistory;
-use Reporting\Models\ReportingSchedule;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 

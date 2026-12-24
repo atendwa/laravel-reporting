@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
+use Atendwa\Reporting\Filament\Support\ModifierField;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Reporting\Filament\Support\ModifierField;
 
 it('builds the field for each modifier type', function (string $type, string $class, bool $multiple): void {
     $field = ModifierField::make([

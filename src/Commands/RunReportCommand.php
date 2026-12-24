@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Commands;
+namespace Atendwa\Reporting\Commands;
 
+use Atendwa\Reporting\Consts\Reporting;
+use Atendwa\Reporting\Jobs\GenerateReportJob;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Support\Scalar;
+use Atendwa\Reporting\Utilities\CooldownChecker;
 use Illuminate\Console\Command;
 use function Laravel\Prompts\error;
 use function Laravel\Prompts\info;
-use Reporting\Consts\Reporting;
-use Reporting\Jobs\GenerateReportJob;
-use Reporting\Models\Report;
-use Reporting\Support\Scalar;
-use Reporting\Utilities\CooldownChecker;
 
 final class RunReportCommand extends Command
 {

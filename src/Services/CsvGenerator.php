@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Services;
+namespace Atendwa\Reporting\Services;
 
+use Atendwa\Reporting\Contracts\GeneratorInterface;
+use Atendwa\Reporting\Support\RowValue;
+use Atendwa\Reporting\Support\Scalar;
+use Atendwa\Reporting\Utilities\CrossTabTransformer;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
-use Reporting\Contracts\GeneratorInterface;
-use Reporting\Support\RowValue;
-use Reporting\Support\Scalar;
-use Reporting\Utilities\CrossTabTransformer;
 use Spatie\SimpleExcel\SimpleExcelWriter;
 
 final class CsvGenerator

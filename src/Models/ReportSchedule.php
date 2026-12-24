@@ -2,18 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Models;
+namespace Atendwa\Reporting\Models;
 
+use Atendwa\Reporting\Concerns\HasPluginPrefixedTableName;
+use Atendwa\Reporting\Concerns\IsPrunable;
+use Atendwa\Reporting\Concerns\ModelFactoryHelpers;
+use Atendwa\Reporting\Database\Factories\ReportScheduleFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
-use Reporting\Concerns\HasPluginPrefixedTableName;
-use Reporting\Concerns\IsPrunable;
-use Reporting\Concerns\ModelFactoryHelpers;
-use Reporting\Consts\Reporting;
-use Reporting\Database\Factories\ReportScheduleFactory;
 
 /**
  * @property int $id
@@ -49,11 +48,6 @@ final class ReportSchedule extends Model
     public function schedule(): BelongsTo
     {
         return $this->belongsTo(ReportingSchedule::class, 'reporting_schedule_id');
-    }
-
-    protected function getPluginName(): string
-    {
-        return Reporting::NAME;
     }
 
     /**

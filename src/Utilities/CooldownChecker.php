@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Utilities;
+namespace Atendwa\Reporting\Utilities;
 
-use Reporting\Consts\ReportStatus;
-use Reporting\Models\Report;
-use Reporting\Models\ReportHistory;
-use Reporting\Support\Scalar;
+use Atendwa\Reporting\Consts\ReportStatus;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Models\ReportHistory;
+use Atendwa\Reporting\Support\Scalar;
 
 final class CooldownChecker
 {

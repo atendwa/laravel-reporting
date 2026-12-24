@@ -2,8 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Models;
+namespace Atendwa\Reporting\Models;
 
+use Atendwa\Reporting\Concerns\HasPluginPrefixedTableName;
+use Atendwa\Reporting\Concerns\IsPrunable;
+use Atendwa\Reporting\Concerns\ModelFactoryHelpers;
+use Atendwa\Reporting\Database\Factories\ReportFactory;
+use Atendwa\Reporting\Policies\ReportPolicy;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,12 +17,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
-use Reporting\Concerns\HasPluginPrefixedTableName;
-use Reporting\Concerns\IsPrunable;
-use Reporting\Concerns\ModelFactoryHelpers;
-use Reporting\Consts\Reporting;
-use Reporting\Database\Factories\ReportFactory;
-use Reporting\Policies\ReportPolicy;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -117,10 +116,5 @@ final class Report extends Model
             'parameters' => 'array',
             'is_heavy' => 'boolean',
         ];
-    }
-
-    protected function getPluginName(): string
-    {
-        return Reporting::NAME;
     }
 }
