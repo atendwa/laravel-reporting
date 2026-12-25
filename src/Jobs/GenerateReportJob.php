@@ -11,8 +11,10 @@ use Atendwa\Reporting\Support\Scalar;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Mail\Message;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 final class GenerateReportJob implements ShouldQueue
@@ -52,5 +54,22 @@ final class GenerateReportJob implements ShouldQueue
             $this->userId,
             $this->source,
         );
+    }
+
+    /**
+     * Runs once, after the last try. A run somebody started tells that person in the panel; one nobody started is mailed.
+     */
+    public function failed(?Throwable $throwable): void
+    {
+        $addresses = array_values(array_filter(array_map(mb_trim(...), explode(',', Scalar::text(config('reporting.failure_email'))))));
+
+        if ($this->userId !== null || $addresses === []) {
+            return;
+        }
+
+        rescue(fn () => Mail::raw(
+            sprintf("The report \"%s\" failed at %s and will not be tried again until its next run.\n\n%s", $this->report->name, now()->toDateTimeString(), $throwable?->getMessage()),
+            fn (Message $message): Message => $message->to($addresses)->subject(Scalar::text(config('app.name')) . ': the report "' . $this->report->name . '" failed'),
+        ));
     }
 }

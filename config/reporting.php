@@ -129,6 +129,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Failure Email
+    |--------------------------------------------------------------------------
+    |
+    | Who gets a mail when a run that nobody started, such as a scheduled one,
+    | has failed its last try. Several addresses go with commas in between.
+    | Nobody is mailed when it is empty.
+    |
+    */
+    'failure_email' => env('REPORTING_FAILURE_EMAIL'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Table Prefix
     |--------------------------------------------------------------------------
     |

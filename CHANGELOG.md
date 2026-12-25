@@ -2,6 +2,13 @@
 
 All notable changes to `atendwa/laravel-reporting` will be documented here.
 
+## Unreleased
+
+- **Security:** team limits also hold for someone without a team, and for a direct download with the teams left blank. An empty
+  `tenant_ids` now means no teams; pass `null` for all of them.
+- Scheduled runs use the filters saved on the report, and are recorded as scheduled.
+- New setting: `reporting.failure_email`, who is mailed when a run that nobody started fails.
+
 ## v1.0.0 (2026-12-25)
 
 - **Breaking:** the namespace is `Atendwa\Reporting\`, was `Reporting\`. Old class names still load, so that released migrations

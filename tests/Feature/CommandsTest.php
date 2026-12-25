@@ -122,3 +122,14 @@ it('registers a generator written after the list of generators was cached', func
 
     expect(Report::query()->sole()->generator_class)->toBe(TestGenerator::class);
 });
+
+it('runs with the filters saved on the report, unless others are given', function (): void {
+    Queue::fake();
+    $report = Report::factory()->createOne(['generator_class' => TestGenerator::class, 'is_heavy' => false, 'parameters' => ['category' => 'Beta', 'date_from' => null]]);
+
+    $this->artisan('reporting:run', ['report' => $report->id, '--scheduled' => true])->assertSuccessful();
+    $this->artisan('reporting:run', ['report' => $report->id, '--modifiers' => '{"category":"Alpha"}'])->assertSuccessful();
+
+    Queue::assertPushed(GenerateReportJob::class, fn (GenerateReportJob $job): bool => $job->modifiers === ['category' => 'Beta'] && $job->source === 'scheduled');
+    Queue::assertPushed(GenerateReportJob::class, fn (GenerateReportJob $job): bool => $job->modifiers === ['category' => 'Alpha'] && $job->source === 'manual');
+});

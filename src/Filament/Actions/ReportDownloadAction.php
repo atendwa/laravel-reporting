@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Atendwa\Reporting\Filament\Actions;
 
+use Atendwa\Reporting\Contracts\TenantAwareInterface;
 use Atendwa\Reporting\Exceptions\GeneratorNotFoundException;
 use Atendwa\Reporting\Filament\Support\ModifierField;
 use Atendwa\Reporting\Models\Report;
 use Atendwa\Reporting\Services\GeneratorDiscovery;
 use Atendwa\Reporting\Services\ReportExecutor;
+use Atendwa\Reporting\Support\Access;
 use Atendwa\Reporting\Support\Scalar;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -104,7 +106,6 @@ final class ReportDownloadAction
      */
     private static function handleDownload(string $generatorClass, array $data, array $presetModifiers = []): mixed
     {
-        $data = array_merge($data, $presetModifiers);
         $report = Report::query()->where('generator_class', $generatorClass)->first();
 
         if (! $report) {
@@ -115,6 +116,12 @@ final class ReportDownloadAction
             );
         }
 
+        if (is_a($generatorClass, TenantAwareInterface::class, allow_string: true)) {
+            $data = Access::limitToTeams($report, $data);
+        }
+
+        // Last, so that teams the application itself fixed are kept.
+        $data = array_merge($data, $presetModifiers);
         $format = $data['_format'] ?? ($report->generate_pdf ? 'pdf' : 'csv');
         unset($data['_format']);
 
