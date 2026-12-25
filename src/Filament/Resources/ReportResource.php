@@ -18,6 +18,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Reporting\Concerns\ResourceAccessGate;
+use Reporting\Filament\Resources\ReportResource\Actions\AttachRoleBulkAction;
 use Reporting\Filament\Resources\ReportResource\Actions\GenerateReportAction;
 use Reporting\Filament\Resources\ReportResource\Pages\EditReport;
 use Reporting\Filament\Resources\ReportResource\Pages\ListReports;
@@ -29,6 +30,8 @@ use Reporting\Models\Report;
 use Reporting\Services\GeneratorDiscovery;
 use Reporting\Support\Access;
 use Reporting\Support\Navigation;
+use Reporting\Support\Scalar;
+use RuntimeException;
 
 final class ReportResource extends Resource
 {
@@ -62,7 +65,6 @@ final class ReportResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        // minor: review form and create page as well as create test
         return $schema->components([
             TextInput::make('name')
                 ->required()
@@ -107,15 +109,11 @@ final class ReportResource extends Resource
 
             TextEntry::make('created_at')
                 ->label('Created')
-                ->state(fn (?Report $report): string => $report?->created_at?->diffForHumans() ?? '-')
-            //                ->visibleOn(['edit', 'view'])
-            ,
+                ->state(fn (?Report $report): string => $report?->created_at?->diffForHumans() ?? '-'),
 
             TextEntry::make('updated_at')
                 ->label('Last Modified')
-                ->state(fn (?Report $report): string => $report?->updated_at?->diffForHumans() ?? '-')
-            //                ->visibleOn(['edit', 'view'])
-            ,
+                ->state(fn (?Report $report): string => $report?->updated_at?->diffForHumans() ?? '-'),
         ]);
     }
 
@@ -130,6 +128,9 @@ final class ReportResource extends Resource
             ->recordActions([
                 GenerateReportAction::make()->slideOver(),
                 ViewAction::make(),
+            ])
+            ->toolbarActions([
+                AttachRoleBulkAction::make(),
             ]);
     }
 
@@ -159,12 +160,11 @@ final class ReportResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $user = auth()->user();
-        $roles = $user?->roles->pluck('id')->toArray();
+        $roles = Access::roleIds();
 
         return parent::getEloquentQuery()
             ->when(
-                ! $user->hasRole('super_admin'),
+                ! Access::isAdministrator(),
                 fn (Builder $builder) => $builder->whereHas('roles', function (Builder $builder) use ($roles): void {
                     $builder->whereIn('roles.id', $roles);
                 })
@@ -173,21 +173,24 @@ final class ReportResource extends Resource
             ->withoutGlobalScopes();
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public static function canAccess(): bool
     {
-        return Access::isAdministrator();
+        return Access::allows('viewAny', Report::class);
     }
 
     private static function generatorField(): Select
     {
         return Select::make('generator_class')
             ->label('Generator')
-            ->options(fn (): array => (new GeneratorDiscovery)->getGeneratorOptions())
+            ->options(fn (): array => (new GeneratorDiscovery)->generatorOptions())
             ->required()
             ->unique(ignoreRecord: true)
             ->reactive()
             ->afterStateUpdated(function ($state, callable $set): void {
-                if ($state === null) {
+                if (! is_string($state)) {
                     return;
                 }
 
@@ -212,7 +215,7 @@ final class ReportResource extends Resource
             ->nullable()
             ->helperText(
                 'Minutes to wait between generations for heavy reports. Defaults to '
-                . config('reporting.default_cooldown_minutes', 30) . ' minutes.'
+                . Scalar::integer(config('reporting.default_cooldown_minutes', 30), 30) . ' minutes.'
             );
     }
 }

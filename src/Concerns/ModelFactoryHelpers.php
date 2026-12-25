@@ -22,10 +22,6 @@ trait ModelFactoryHelpers
             return $first;
         }
 
-        $model = self::factory($attributes)->create();
-
-        throw_if(! $model instanceof Model, 'Factory did not return a model instance.');
-
-        return $model;
+        return self::factory($attributes)->create();
     }
 }

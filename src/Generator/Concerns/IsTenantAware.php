@@ -6,8 +6,11 @@ namespace Reporting\Generator\Concerns;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 use Reporting\Models\Report;
+use Reporting\Support\Access;
+use Reporting\Support\Scalar;
 use RuntimeException;
 
 /**
@@ -94,10 +97,12 @@ trait IsTenantAware
      *   - `tenant_ids` is null or []  → no restriction (cross-tenant / all tenants).
      *   - `tenant_ids` is [...]       → whereIn('team_id', $tenantIds).
      *
-     * @param  Builder<Model>  $builder
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $builder
      * @param  array<string, mixed>  $modifiers
      *
-     * @return Builder<Model>
+     * @return Builder<TModel>
      */
     public function applyTenantScope(Builder $builder, array $modifiers): Builder
     {
@@ -129,9 +134,11 @@ trait IsTenantAware
      *       Outlet::query()->withoutGlobalScopes()
      *   )->pluck('name', 'id')->toArray(),
      *
-     * @param  Builder<Model>  $builder
+     * @template TModel of Model
      *
-     * @return Builder<Model>
+     * @param  Builder<TModel>  $builder
+     *
+     * @return Builder<TModel>
      */
     protected function scopeOptionsToUserTeams(Builder $builder): Builder
     {
@@ -161,13 +168,15 @@ trait IsTenantAware
                 ->where('is_default', false)
                 ->orderBy('name')
                 ->pluck('name', 'id')
-                ->toArray();
+                ->map(fn (mixed $name): string => Scalar::text($name))
+                ->all();
         }
 
         return $this->resolveUserTeams()
             ->sortBy('name')
             ->pluck('name', 'id')
-            ->toArray();
+            ->map(fn (mixed $name): string => Scalar::text($name))
+            ->all();
     }
 
     /**
@@ -178,13 +187,11 @@ trait IsTenantAware
      */
     private function currentUserCanAccessAllTenants(): bool
     {
-        $user = auth()->user();
-
-        if ($user === null) {
+        if (auth()->user() === null) {
             return false;
         }
 
-        if ($user->hasRole('super_admin')) {
+        if (Access::isAdministrator()) {
             return true;
         }
 
@@ -196,7 +203,7 @@ trait IsTenantAware
             return false;
         }
 
-        $userRoleIds = $user->roles->pluck('id');
+        $userRoleIds = Access::roleIds();
 
         return $report->roles()
             ->whereIn('roles.id', $userRoleIds)
@@ -211,7 +218,7 @@ trait IsTenantAware
      */
     private function resolveUserTeamIds(): array
     {
-        return $this->resolveUserTeams()->pluck('id')->toArray();
+        return $this->resolveUserTeams()->pluck('id')->map(fn (mixed $id): int => Scalar::integer($id))->values()->all();
     }
 
     /**
@@ -222,14 +229,16 @@ trait IsTenantAware
     private function resolveUserTeams(): Collection
     {
         $user = auth()->user();
+        $teams = $user !== null && method_exists($user, 'teams') ? $user->teams() : null;
 
-        if ($user === null) {
-            return collect();
+        if (! $teams instanceof Relation) {
+            return new Collection;
         }
 
-        return $user->teams()
-            ->where('is_default', false)
-            ->get();
+        /** @var Collection<int, Model> $found */
+        $found = Collection::wrap($teams->where('is_default', false)->get())->values();
+
+        return $found;
     }
 
     /**
@@ -239,7 +248,7 @@ trait IsTenantAware
     {
         $teamModel = config('reporting.team_model');
 
-        if (! is_string($teamModel) || $teamModel === '') {
+        if (! is_string($teamModel) || ! is_a($teamModel, Model::class, true)) {
             throw new RuntimeException(
                 'The "reporting.team_model" config value must be set to use IsTenantAware.'
             );

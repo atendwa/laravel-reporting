@@ -10,18 +10,22 @@ use function Laravel\Prompts\info;
 use function Laravel\Prompts\spin;
 use Reporting\Consts\Reporting;
 use Reporting\Models\ReportHistory;
+use Reporting\Support\Scalar;
 
 final class CleanupReportsCommand extends Command
 {
-    protected $signature = Reporting::NAME . ':prune {--days=90 : Number of days to retain}';
+    protected $signature = Reporting::NAME . ':prune {--days= : Number of days to retain (default: reporting.cleanup_days)}';
 
     protected $description = 'Delete old report histories and their files';
 
     public function handle(): int
     {
-        $days = (int) $this->option('days');
+        $days = Scalar::integer($this->option('days') ?? config('reporting.cleanup_days'), 90);
 
-        $result = spin(fn (): array => $this->performCleanup($days), 'Cleaning up old reports...');
+        $result = spin(
+            fn (): array => $this->performCleanup($days),
+            'Cleaning up old reports...',
+        );
 
         info(sprintf('Deleted %d report histories older than ', $result['count']) . $days . ' days.');
         info(sprintf('Freed %d bytes of storage.', $result['size']));
@@ -37,7 +41,7 @@ final class CleanupReportsCommand extends Command
         $cutoff = now()->subDays($days);
         $count = 0;
         $size = 0;
-        $disk = (string) config('reporting.disk', 'local');
+        $disk = Scalar::text(config('reporting.disk', 'local'), 'local');
 
         ReportHistory::query()
             ->select(['id', 'csv_file_path', 'pdf_file_path'])
@@ -50,7 +54,10 @@ final class CleanupReportsCommand extends Command
                 });
             });
 
-        return ['count' => $count, 'size' => $size];
+        return [
+            'count' => $count,
+            'size' => $size,
+        ];
     }
 
     private function deleteFiles(ReportHistory $reportHistory, string $disk): int

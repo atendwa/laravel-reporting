@@ -18,7 +18,6 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Reporting\Concerns\ResourceAccessGate;
 use Reporting\Filament\Resources\ReportingScheduleResource\Pages\CreateReportingSchedule;
 use Reporting\Filament\Resources\ReportingScheduleResource\Pages\EditReportingSchedule;
@@ -59,7 +58,6 @@ final class ReportingScheduleResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        // minor: review form and create page as well as create test
         return $schema->components([
             TextInput::make('name')
                 ->required()
@@ -133,14 +131,6 @@ final class ReportingScheduleResource extends Resource
             'edit' => EditReportingSchedule::route('/{record}/edit'),
             'view' => ViewReportingSchedule::route('/{record}'),
         ];
-    }
-
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()
-            ->withoutGlobalScopes([
-                //                SoftDeletingScope::class,
-            ]);
     }
 
     public static function canAccess(): bool

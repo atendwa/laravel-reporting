@@ -6,9 +6,11 @@ namespace Reporting\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use InvalidArgumentException;
 use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\text;
 use Reporting\Consts\Reporting;
+use Symfony\Component\Console\Exception\CommandNotFoundException;
 
 final class InstallCommand extends Command
 {
@@ -16,6 +18,10 @@ final class InstallCommand extends Command
 
     protected $description = 'Publish the Reporting config and configure where its resources appear in navigation';
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws CommandNotFoundException
+     */
     public function handle(): int
     {
         $configPath = config_path('reporting.php');
@@ -43,6 +49,9 @@ final class InstallCommand extends Command
         return self::SUCCESS;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     private function configureNavigation(string $configPath): void
     {
         $nestUnderExistingCluster = confirm(
@@ -64,7 +73,11 @@ final class InstallCommand extends Command
             hint: 'Only applies to resources that aren\'t nested in a cluster.',
         );
 
-        $this->writeNavigationConfig($configPath, $cluster, blank($group) ? null : $group);
+        $this->writeNavigationConfig(
+            $configPath,
+            $cluster,
+            blank($group) ? null : $group,
+        );
 
         $this->components->info('Navigation settings saved to config/reporting.php.');
     }

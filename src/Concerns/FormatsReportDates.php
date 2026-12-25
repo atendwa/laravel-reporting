@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Reporting\Concerns;
 
 use Illuminate\Support\Carbon;
+use Reporting\Support\Scalar;
 
 trait FormatsReportDates
 {
@@ -14,6 +15,6 @@ trait FormatsReportDates
             return '—';
         }
 
-        return Carbon::parse((string) $value)->toFormattedDateString();
+        return Carbon::parse(Scalar::text($value))->toFormattedDateString();
     }
 }

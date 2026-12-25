@@ -11,11 +11,16 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Component;
 use Filament\Support\Exceptions\Cancel;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use ReflectionException;
 use Reporting\Contracts\TenantAwareInterface;
 use Reporting\Exceptions\GeneratorNotFoundException;
+use Reporting\Filament\Support\ModifierField;
 use Reporting\Jobs\GenerateReportJob;
 use Reporting\Models\Report;
 use Reporting\Services\GeneratorDiscovery;
+use Reporting\Support\Access;
+use Reporting\Support\Scalar;
 use Reporting\Utilities\CooldownChecker;
 
 final class GenerateReportAction extends Action
@@ -25,7 +30,7 @@ final class GenerateReportAction extends Action
         parent::setUp();
 
         $this
-            ->action(fn (Report $report, array $data): mixed => $this->handleGeneration($report, $data))
+            ->action(fn (Report $report, array $data): mixed => $this->handleGeneration($report, Scalar::keyed($data)))
             ->schema(fn (Report $report): array => $this->buildModifierForm($report))
             ->before(fn (Report $report) => $this->checkCooldown($report))
             ->modalSubmitActionLabel('Generate')
@@ -47,6 +52,7 @@ final class GenerateReportAction extends Action
      * @return array<int, Component>
      *
      * @throws GeneratorNotFoundException
+     * @throws ReflectionException
      */
     private function buildModifierForm(Report $report): array
     {
@@ -60,50 +66,9 @@ final class GenerateReportAction extends Action
         $modifiers = $generator->getModifiers();
 
         return collect($modifiers)
-            ->map(fn (array $modifier): DatePicker|Select|TextInput => $this->buildField($modifier))
+            ->map(fn (array $modifier): DatePicker|Select|TextInput => ModifierField::make($modifier))
             ->filter()
-            ->toArray();
-    }
-
-    /**
-     * Build a Filament form field from a modifier definition.
-     *
-     * @param  array<string, mixed>  $modifier
-     */
-    private function buildField(array $modifier): DatePicker|Select|TextInput
-    {
-        $type = $modifier['type'] ?? 'text';
-
-        return match ($type) {
-            'date_range', 'date' => DatePicker::make($modifier['name'])
-                ->label($modifier['label'] ?? $modifier['name'])
-                ->required($modifier['required'] ?? false)
-                ->default($modifier['default'] ?? null),
-
-            'select' => Select::make($modifier['name'])
-                ->label($modifier['label'] ?? $modifier['name'])
-                ->options($modifier['options'] ?? [])
-                ->required($modifier['required'] ?? false)
-                ->default($modifier['default'] ?? null),
-
-            'multiselect' => Select::make($modifier['name'])
-                ->label($modifier['label'] ?? $modifier['name'])
-                ->options($modifier['options'] ?? [])
-                ->multiple()
-                ->required($modifier['required'] ?? false)
-                ->default($modifier['default'] ?? null),
-
-            'number' => TextInput::make($modifier['name'])
-                ->label($modifier['label'] ?? $modifier['name'])
-                ->numeric()
-                ->required($modifier['required'] ?? false)
-                ->default($modifier['default'] ?? null),
-
-            default => TextInput::make($modifier['name'])
-                ->label($modifier['label'] ?? $modifier['name'])
-                ->required($modifier['required'] ?? false)
-                ->default($modifier['default'] ?? null),
-        };
+            ->all();
     }
 
     /**
@@ -144,6 +109,7 @@ final class GenerateReportAction extends Action
      * @param  array<string, mixed>  $data
      *
      * @throws GeneratorNotFoundException
+     * @throws ReflectionException
      */
     private function handleGeneration(Report $report, array $data): mixed
     {
@@ -153,7 +119,7 @@ final class GenerateReportAction extends Action
             $data = $this->normalizeTenantModifiers($report, $data);
         }
 
-        GenerateReportJob::dispatch($report, $data, auth()->id());
+        GenerateReportJob::dispatch($report, $data, Scalar::integerOrNull(auth()->id()));
 
         Notification::make()
             ->title('Report Queued')
@@ -187,11 +153,12 @@ final class GenerateReportAction extends Action
         if ($this->userCanAccessAllTenants($report)) {
             $data['tenant_ids'] = null;
         } else {
-            $data['tenant_ids'] = auth()->user()
-                ?->teams()
-                ->where('is_default', false)
-                ->pluck('id')
-                ->toArray() ?? [];
+            $user = auth()->user();
+            $teams = $user !== null && method_exists($user, 'teams') ? $user->teams() : null;
+
+            $data['tenant_ids'] = $teams instanceof Relation
+                ? $teams->where('is_default', false)->pluck($teams->getRelated()->getQualifiedKeyName())->toArray()
+                : [];
         }
 
         return $data;
@@ -203,17 +170,15 @@ final class GenerateReportAction extends Action
      */
     private function userCanAccessAllTenants(Report $report): bool
     {
-        $user = auth()->user();
-
-        if ($user === null) {
+        if (auth()->user() === null) {
             return false;
         }
 
-        if ($user->hasRole('super_admin')) {
+        if (Access::isAdministrator()) {
             return true;
         }
 
-        $userRoleIds = $user->roles->pluck('id');
+        $userRoleIds = Access::roleIds();
 
         return $report->roles()
             ->whereIn('roles.id', $userRoleIds)

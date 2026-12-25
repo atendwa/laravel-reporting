@@ -22,6 +22,8 @@ use Reporting\Jobs\GenerateReportJob;
 use Reporting\Models\ReportHistory;
 use Reporting\Support\Access;
 use Reporting\Support\Navigation;
+use Reporting\Support\Scalar;
+use RuntimeException;
 
 final class ReportHistoryResource extends Resource
 {
@@ -65,25 +67,9 @@ final class ReportHistoryResource extends Resource
 
                 self::statusColumn(),
 
-                //                TextColumn::make('source')
-                //                    ->badge()
-                //                    ->color(fn (string $state): string => match ($state) {
-                //                        ReportSource::SOURCE_SCHEDULED => 'info',
-                //                        default => 'gray',
-                //                    }),
-
                 TextColumn::make('started_at')
                     ->dateTime()
                     ->sortable(),
-
-                //                TextColumn::make('execution_time_ms')
-                //                    ->label('Duration')
-                //                    ->formatStateUsing(
-                //                        fn (?int $state): string => $state !== null
-                //                        ? ($state < 1000 ? $state . 'ms' : round($state / 1000, 2) . 's')
-                //                        : '-'
-                //                    )
-                //                    ->sortable(),
 
                 TextColumn::make('row_count')
                     ->label('Rows')
@@ -100,7 +86,6 @@ final class ReportHistoryResource extends Resource
                 SelectFilter::make('source')
                     ->options(ReportSource::options()),
             ])
-
             ->recordActions([
                 self::previewPdfAction(),
                 self::downloadCsvAction(),
@@ -124,8 +109,6 @@ final class ReportHistoryResource extends Resource
                             $reportHistory->source,
                         );
                     }),
-
-                //                ViewAction::make(),
             ]);
     }
 
@@ -140,6 +123,9 @@ final class ReportHistoryResource extends Resource
         ];
     }
 
+    /**
+     * @return Builder<ReportHistory>
+     */
     public static function getEloquentQuery(): Builder
     {
         $reports = ReportResource::getEloquentQuery()->pluck('id');
@@ -152,9 +138,12 @@ final class ReportHistoryResource extends Resource
         );
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public static function canAccess(): bool
     {
-        return Access::isAdministrator();
+        return Access::allows('viewAny', ReportHistory::class);
     }
 
     private static function previewPdfAction(): Action
@@ -179,9 +168,9 @@ final class ReportHistoryResource extends Resource
             ->visible(fn (ReportHistory $reportHistory): bool => self::isCompletedWith($reportHistory, 'csv_file_path'))
             ->action(fn (ReportHistory $reportHistory) => response()->streamDownload(
                 function () use ($reportHistory): void {
-                    $disk = (string) config('reporting.disk', 'local');
+                    $disk = Scalar::text(config('reporting.disk', 'local'), 'local');
 
-                    echo Storage::disk($disk)->get($reportHistory->csv_file_path);
+                    echo Storage::disk($disk)->get(Scalar::text($reportHistory->csv_file_path));
                 },
                 basename((string) $reportHistory->csv_file_path),
                 ['Content-Type' => 'text/csv'],
@@ -197,9 +186,9 @@ final class ReportHistoryResource extends Resource
             ->visible(fn (ReportHistory $reportHistory): bool => self::isCompletedWith($reportHistory, 'pdf_file_path'))
             ->action(fn (ReportHistory $reportHistory) => response()->streamDownload(
                 function () use ($reportHistory): void {
-                    $disk = (string) config('reporting.disk', 'local');
+                    $disk = Scalar::text(config('reporting.disk', 'local'), 'local');
 
-                    echo Storage::disk($disk)->get($reportHistory->pdf_file_path);
+                    echo Storage::disk($disk)->get(Scalar::text($reportHistory->pdf_file_path));
                 },
                 basename((string) $reportHistory->pdf_file_path),
                 ['Content-Type' => 'application/pdf'],

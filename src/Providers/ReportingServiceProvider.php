@@ -6,6 +6,7 @@ namespace Reporting\Providers;
 
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -17,7 +18,6 @@ use Reporting\Commands\MakeGeneratorCommand;
 use Reporting\Commands\MakeReportFromGeneratorCommand;
 use Reporting\Commands\ResetTablesCommand;
 use Reporting\Commands\RunReportCommand;
-use Reporting\Commands\RunTestsCommand;
 use Reporting\Commands\SetupCommand;
 use Reporting\Consts\CacheKeys;
 use Reporting\Consts\CacheTtl;
@@ -39,7 +39,9 @@ use Reporting\Policies\ReportPolicy;
 use Reporting\Services\DompdfPdfGenerator;
 use Reporting\Services\GeneratorDiscovery;
 use Reporting\Services\MpdfPdfGenerator;
+use Reporting\Support\Scalar;
 use Reporting\Utilities\CooldownChecker;
+use RuntimeException;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 use Throwable;
@@ -65,7 +67,6 @@ final class ReportingServiceProvider extends PackageServiceProvider
                 MakeGeneratorCommand::class,
                 ResetTablesCommand::class,
                 RunReportCommand::class,
-                RunTestsCommand::class,
                 SetupCommand::class,
             ]);
     }
@@ -75,7 +76,7 @@ final class ReportingServiceProvider extends PackageServiceProvider
         $this->app->singleton(GeneratorDiscovery::class);
         $this->app->singleton(CooldownChecker::class);
 
-        $this->app->bind(PdfGeneratorContract::class, function ($app): PdfGeneratorContract {
+        $this->app->bind(PdfGeneratorContract::class, function (Application $app): PdfGeneratorContract {
             $engine = config('reporting.pdf_engine', 'dompdf');
 
             return match ($engine) {
@@ -85,6 +86,9 @@ final class ReportingServiceProvider extends PackageServiceProvider
         });
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function packageBooted(): void
     {
         $this->registerEventListeners();
@@ -102,6 +106,9 @@ final class ReportingServiceProvider extends PackageServiceProvider
         Event::listen(ReportFailed::class, SendReportFailedNotification::class);
     }
 
+    /**
+     * @throws RuntimeException
+     */
     private function registerModelObservers(): void
     {
         $clearCache = function (): void {
@@ -138,21 +145,24 @@ final class ReportingServiceProvider extends PackageServiceProvider
     private function scheduleReports(Schedule $schedule): void
     {
         try {
-            /** @var array<int, array{report_id: int, cron: string, timezone: string}> $scheduled */
+            /** @var array<int, array{report_id: int, cron: string, timezone: string, name: string}> $scheduled */
             $scheduled = Cache::remember(
                 CacheKeys::SCHEDULED_REPORTS,
                 CacheTtl::FIVE_MINUTES,
                 fn (): array => $this->loadScheduledReports()
             );
         } catch (Throwable $throwable) {
-            Log::error('Failed to load scheduled reports for scheduling', ['exception' => $throwable]);
+            Log::error(
+                'Failed to load scheduled reports for scheduling',
+                ['exception' => $throwable],
+            );
 
             return;
         }
 
         collect($scheduled)->each(function (array $item) use ($schedule): void {
             $schedule
-                ->command('reports:run', [(string) $item['report_id']])
+                ->command(Reporting::NAME . ':run', [(string) $item['report_id']])
                 ->timezone($item['timezone'])
                 ->name($item['name'])
                 ->withoutOverlapping()
@@ -162,7 +172,7 @@ final class ReportingServiceProvider extends PackageServiceProvider
     }
 
     /**
-     * @return array<int, array{report_id: int, cron: string, timezone: string}>
+     * @return array<int, array{report_id: int, cron: string, timezone: string, name: string}>
      */
     private function loadScheduledReports(): array
     {
@@ -172,10 +182,10 @@ final class ReportingServiceProvider extends PackageServiceProvider
             ->where('is_active', operator: true)
             ->with('schedule')->get()
             ->map(fn (ReportSchedule $reportSchedule): array => [
-                'cron' => $reportSchedule->schedule->cron_expression,
-                'timezone' => $reportSchedule->schedule->timezone,
+                'cron' => Scalar::text($reportSchedule->schedule?->cron_expression),
+                'timezone' => Scalar::text($reportSchedule->schedule?->timezone),
                 'report_id' => $reportSchedule->report_id,
-                'name' => $reportSchedule->schedule->name,
-            ])->toArray();
+                'name' => Scalar::text($reportSchedule->schedule?->name),
+            ])->values()->all();
     }
 }

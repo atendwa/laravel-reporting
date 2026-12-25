@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Reporting\Contracts\GeneratorInterface;
 use Reporting\Contracts\PdfGeneratorContract;
 use Reporting\Models\Report;
+use Reporting\Support\Scalar;
 
 final readonly class FileGenerator
 {
@@ -32,11 +33,11 @@ final readonly class FileGenerator
         array $modifiers = [],
         ?Report $report = null,
     ): array {
-        $generateCsv = $report?->generate_csv ?? true;
-        $generatePdf = $report?->generate_pdf ?? false;
+        $generateCsv = $report->generate_csv ?? true;
+        $generatePdf = $report->generate_pdf ?? false;
 
         $baseName = $this->buildFileName($generator);
-        $orientation = $report?->orientation ?? 'landscape';
+        $orientation = $report->orientation ?? 'landscape';
         $groupingConfig = $this->resolveGroupingConfig($report);
 
         $csvPath = $generateCsv ? $this->buildCsv($generator, $data, $baseName, $groupingConfig) : null;
@@ -66,7 +67,12 @@ final readonly class FileGenerator
         $relativePath = $this->directory() . '/' . $baseName . '.csv';
 
         $this->ensureDirectoryExists();
-        $this->csvGenerator->generate($generator, $data, $this->fullPath($relativePath), $groupingConfig);
+        $this->csvGenerator->generate(
+            $generator,
+            $data,
+            $this->fullPath($relativePath),
+            $groupingConfig,
+        );
 
         return $relativePath;
     }
@@ -109,8 +115,8 @@ final readonly class FileGenerator
         }
 
         return [
-            'group_rows_by' => $report->group_rows_by,
-            'group_columns_by' => $report->group_columns_by,
+            'group_rows_by' => Scalar::text($report->group_rows_by),
+            'group_columns_by' => Scalar::text($report->group_columns_by),
             'group_value_column' => $report->group_value_column ?? 'total_amount',
         ];
     }
@@ -127,10 +133,10 @@ final readonly class FileGenerator
     {
         $disk = $this->disk();
 
-        return $this->getFileSize($disk, $csvPath) + $this->getFileSize($disk, $pdfPath);
+        return $this->fileSize($disk, $csvPath) + $this->fileSize($disk, $pdfPath);
     }
 
-    private function getFileSize(string $disk, ?string $path): int
+    private function fileSize(string $disk, ?string $path): int
     {
         if (blank($path) || ! Storage::disk($disk)->exists($path)) {
             return 0;
@@ -153,11 +159,11 @@ final readonly class FileGenerator
 
     private function directory(): string
     {
-        return (string) config('reporting.directory', 'reports');
+        return Scalar::text(config('reporting.directory', 'reports'), 'reports');
     }
 
     private function disk(): string
     {
-        return (string) config('reporting.disk', 'local');
+        return Scalar::text(config('reporting.disk', 'local'), 'local');
     }
 }

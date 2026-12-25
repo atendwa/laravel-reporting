@@ -8,10 +8,12 @@ use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use ReflectionClass;
+use ReflectionException;
 use Reporting\Consts\CacheKeys;
 use Reporting\Consts\CacheTtl;
 use Reporting\Contracts\GeneratorInterface;
 use Reporting\Exceptions\GeneratorNotFoundException;
+use RuntimeException;
 
 final class GeneratorDiscovery
 {
@@ -34,7 +36,7 @@ final class GeneratorDiscovery
      *
      * @return array<string, string>
      */
-    public function getGeneratorOptions(): array
+    public function generatorOptions(): array
     {
         $options = [];
 
@@ -50,6 +52,8 @@ final class GeneratorDiscovery
 
     /**
      * Validate that a generator class exists and implements the interface.
+     *
+     * @throws ReflectionException
      */
     public function isValidGenerator(string $class): bool
     {
@@ -67,6 +71,7 @@ final class GeneratorDiscovery
      * Resolve a generator instance from class name.
      *
      * @throws GeneratorNotFoundException
+     * @throws ReflectionException
      */
     public function resolve(string $class): GeneratorInterface
     {
@@ -74,7 +79,9 @@ final class GeneratorDiscovery
             throw GeneratorNotFoundException::forClass($class);
         }
 
-        return app($class);
+        $generator = app($class);
+
+        return $generator instanceof GeneratorInterface ? $generator : throw GeneratorNotFoundException::forClass($class);
     }
 
     /**
@@ -114,6 +121,7 @@ final class GeneratorDiscovery
      * @param  array<int, class-string<GeneratorInterface>>  $generators
      *
      * @throws FileNotFoundException
+     * @throws RuntimeException
      */
     private function scanDirectory(string $path, array &$generators): void
     {
@@ -132,6 +140,7 @@ final class GeneratorDiscovery
      * Resolve the fully qualified class name from a file path.
      *
      * @throws FileNotFoundException
+     * @throws RuntimeException
      */
     private function resolveClassName(string $filePath): ?string
     {

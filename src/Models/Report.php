@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Reporting\Concerns\HasPluginPrefixedTableName;
+use Reporting\Concerns\IsPrunable;
 use Reporting\Concerns\ModelFactoryHelpers;
 use Reporting\Consts\Reporting;
 use Reporting\Database\Factories\ReportFactory;
@@ -44,8 +45,11 @@ use Spatie\Permission\Models\Role;
 #[UsePolicy(class: ReportPolicy::class)]
 final class Report extends Model
 {
+    /** @use HasFactory<ReportFactory> */
     use HasFactory;
+
     use HasPluginPrefixedTableName;
+    use IsPrunable;
     use ModelFactoryHelpers;
     use SoftDeletes;
 
@@ -93,6 +97,9 @@ final class Report extends Model
         return filled($this->group_rows_by) && filled($this->group_columns_by);
     }
 
+    /**
+     * @return HasMany<ReportHistory, $this>
+     */
     public function latestHistory(): HasMany
     {
         return $this->histories()->latest()->limit(1);

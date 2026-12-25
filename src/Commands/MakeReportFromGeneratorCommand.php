@@ -6,15 +6,19 @@ namespace Reporting\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use function Laravel\Prompts\error;
 use function Laravel\Prompts\info;
 use function Laravel\Prompts\multiselect;
 use function Laravel\Prompts\note;
+use ReflectionException;
 use Reporting\Consts\Reporting;
 use Reporting\Contracts\TenantAwareInterface;
 use Reporting\Exceptions\GeneratorNotFoundException;
 use Reporting\Models\Report;
 use Reporting\Services\GeneratorDiscovery;
+use Reporting\Support\Scalar;
+use RuntimeException;
 
 final class MakeReportFromGeneratorCommand extends Command
 {
@@ -24,9 +28,14 @@ final class MakeReportFromGeneratorCommand extends Command
 
     protected $description = 'Interactively create Reports from discovered generators not yet in the database';
 
+    /**
+     * @throws RuntimeException
+     */
     public function handle(GeneratorDiscovery $generatorDiscovery): int
     {
-        $allOptions = $generatorDiscovery->getGeneratorOptions();
+        $generatorDiscovery->clearCache();
+
+        $allOptions = $generatorDiscovery->generatorOptions();
 
         if (blank($allOptions)) {
             error('No generators found. Check your generator paths in config/reporting.php.');
@@ -61,7 +70,7 @@ final class MakeReportFromGeneratorCommand extends Command
             /** @var array<int, string> $selected */
             $selected = multiselect(
                 label: 'Select generators to register (' . $unregistered->count() . ' available):',
-                options: $unregistered->toArray(),
+                options: $unregistered->map(fn (mixed $label): string => Scalar::text($label))->all(),
                 required: true,
                 hint: 'Space to toggle, Enter to confirm.',
             );
@@ -75,13 +84,15 @@ final class MakeReportFromGeneratorCommand extends Command
 
         info('Next steps:');
         info('  - Attach schedules via the Filament UI');
-        info('  - Run manually: php artisan reports:run {id}');
+        info('  - Run manually: php artisan ' . Reporting::NAME . ':run {id}');
 
         return self::SUCCESS;
     }
 
     /**
      * @param  array<string, string>  $allOptions
+     *
+     * @throws RuntimeException
      */
     private function regenerate(GeneratorDiscovery $generatorDiscovery, array $allOptions): int
     {
@@ -89,18 +100,23 @@ final class MakeReportFromGeneratorCommand extends Command
 
         note('Dropping ' . $existing . ' report(s) and all associated histories...');
 
-        Report::query()->each(function (Report $report): void {
-            $report->histories()->forceDelete();
-            $report->forceDelete();
-        });
+        $created = DB::transaction(function () use ($generatorDiscovery, $allOptions): Collection {
+            Report::query()->each(function (Report $report): void {
+                $report->histories()->forceDelete();
+                $report->forceDelete();
+            });
 
-        $created = $this->createReports($generatorDiscovery, collect(array_keys($allOptions)));
+            return $this->createReports(
+                $generatorDiscovery,
+                collect(array_keys($allOptions)),
+            );
+        });
 
         $this->printCreated($generatorDiscovery, $created);
 
         info('Next steps:');
         info('  - Attach schedules via the Filament UI');
-        info('  - Run manually: php artisan reports:run {id}');
+        info('  - Run manually: php artisan ' . Reporting::NAME . ':run {id}');
 
         return self::SUCCESS;
     }
@@ -128,11 +144,14 @@ final class MakeReportFromGeneratorCommand extends Command
      */
     private function createReports(GeneratorDiscovery $generatorDiscovery, Collection $classes): Collection
     {
-        return $classes->map(fn (string $class): Report => $this->createReport($generatorDiscovery, $class));
+        return $classes->map(
+            fn (string $class): Report => $this->createReport($generatorDiscovery, $class)
+        );
     }
 
     /**
      * @throws GeneratorNotFoundException
+     * @throws ReflectionException
      */
     private function createReport(GeneratorDiscovery $generatorDiscovery, string $selectedClass): Report
     {

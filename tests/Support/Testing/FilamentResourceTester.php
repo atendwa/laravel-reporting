@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Support\Testing;
 
+use Filament\Resources\Resource;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Livewire;
 use PHPUnit\Framework\Assert as PHPUnit;
+use PHPUnit\Framework\ExpectationFailedException;
+use RuntimeException;
 
 /**
  * Generic smoke tests for a Filament resource: exercises whichever of the index/create/edit/view
@@ -16,8 +19,8 @@ use PHPUnit\Framework\Assert as PHPUnit;
 final readonly class FilamentResourceTester
 {
     /**
-     * @param  class-string  $resourceClass
-     * @param  class-string<Factory<Model>>  $factoryClass
+     * @param  class-string<resource>  $resourceClass
+     * @param  class-string<Factory<covariant Model>>  $factoryClass
      */
     public function __construct(
         public string $resourceClass,
@@ -26,9 +29,12 @@ final readonly class FilamentResourceTester
         public bool $testSearch = true,
     ) {}
 
+    /**
+     * @throws RuntimeException
+     */
     public function assertIndexPageLoads(): void
     {
-        $record = $this->factoryClass::new()->create();
+        $record = $this->factoryClass::new()->createOne();
 
         $component = Livewire::test($this->indexPageClass())->assertSuccessful();
 
@@ -37,10 +43,17 @@ final readonly class FilamentResourceTester
         }
     }
 
+    /**
+     * @throws ExpectationFailedException
+     * @throws RuntimeException
+     */
     public function assertCreatePageWorksIfAvailable(): void
     {
         if (! $this->resourceClass::hasPage('create')) {
-            PHPUnit::assertFalse($this->resourceClass::hasPage('create'), 'The resource offers no create page.');
+            PHPUnit::assertFalse(
+                $this->resourceClass::hasPage('create'),
+                'The resource offers no create page.',
+            );
 
             return;
         }
@@ -48,28 +61,42 @@ final readonly class FilamentResourceTester
         Livewire::test($this->createPageClass())->assertSuccessful();
     }
 
+    /**
+     * @throws ExpectationFailedException
+     * @throws RuntimeException
+     */
     public function assertEditPageWorksIfAvailable(): void
     {
         if (! $this->resourceClass::hasPage('edit')) {
-            PHPUnit::assertFalse($this->resourceClass::hasPage('edit'), 'The resource offers no edit page.');
+            PHPUnit::assertFalse(
+                $this->resourceClass::hasPage('edit'),
+                'The resource offers no edit page.',
+            );
 
             return;
         }
 
-        $record = $this->factoryClass::new()->create();
+        $record = $this->factoryClass::new()->createOne();
 
         Livewire::test($this->editPageClass(), ['record' => $record->getKey()])->assertSuccessful();
     }
 
+    /**
+     * @throws ExpectationFailedException
+     * @throws RuntimeException
+     */
     public function assertViewPageWorksIfAvailable(): void
     {
         if (! $this->resourceClass::hasPage('view')) {
-            PHPUnit::assertFalse($this->resourceClass::hasPage('view'), 'The resource offers no view page.');
+            PHPUnit::assertFalse(
+                $this->resourceClass::hasPage('view'),
+                'The resource offers no view page.',
+            );
 
             return;
         }
 
-        $record = $this->factoryClass::new()->create();
+        $record = $this->factoryClass::new()->createOne();
 
         Livewire::test($this->viewPageClass(), ['record' => $record->getKey()])->assertSuccessful();
     }
@@ -79,7 +106,9 @@ final readonly class FilamentResourceTester
      */
     private function indexPageClass(): string
     {
-        return $this->resourceClass::getPages()['index']->getPage();
+        $page = $this->resourceClass::getPages()['index']->getPage();
+
+        return class_exists($page) ? $page : throw new RuntimeException($page . ' does not exist.');
     }
 
     /**
@@ -87,7 +116,9 @@ final readonly class FilamentResourceTester
      */
     private function createPageClass(): string
     {
-        return $this->resourceClass::getPages()['create']->getPage();
+        $page = $this->resourceClass::getPages()['create']->getPage();
+
+        return class_exists($page) ? $page : throw new RuntimeException($page . ' does not exist.');
     }
 
     /**
@@ -95,7 +126,9 @@ final readonly class FilamentResourceTester
      */
     private function editPageClass(): string
     {
-        return $this->resourceClass::getPages()['edit']->getPage();
+        $page = $this->resourceClass::getPages()['edit']->getPage();
+
+        return class_exists($page) ? $page : throw new RuntimeException($page . ' does not exist.');
     }
 
     /**
@@ -103,6 +136,8 @@ final readonly class FilamentResourceTester
      */
     private function viewPageClass(): string
     {
-        return $this->resourceClass::getPages()['view']->getPage();
+        $page = $this->resourceClass::getPages()['view']->getPage();
+
+        return class_exists($page) ? $page : throw new RuntimeException($page . ' does not exist.');
     }
 }

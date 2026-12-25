@@ -9,11 +9,10 @@ use Reporting\Models\ReportSchedule;
 it('creates a schedule via factory', function (): void {
     $schedule = ReportingSchedule::factory()->create();
 
-    expect($schedule)
-        ->toBeInstanceOf(ReportingSchedule::class)
-        ->name->not->toBeNull()
-        ->cron_expression->not->toBeNull()
-        ->is_active->toBeTrue();
+    expect($schedule->exists)->toBeTrue()
+        ->and($schedule->name)->not->toBeNull()
+        ->and($schedule->cron_expression)->not->toBeNull()
+        ->and($schedule->is_active)->toBeTrue();
 });
 
 it('creates daily schedule', function (): void {

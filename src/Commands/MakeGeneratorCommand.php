@@ -14,6 +14,7 @@ use function Laravel\Prompts\info;
 use function Laravel\Prompts\select;
 use function Laravel\Prompts\text;
 use Reporting\Consts\Reporting;
+use Reporting\Services\GeneratorDiscovery;
 
 final class MakeGeneratorCommand extends Command
 {
@@ -34,50 +35,36 @@ final class MakeGeneratorCommand extends Command
      */
     public function handle(): int
     {
-        $name = $this->getGeneratorName();
+        $name = $this->generatorName();
         $namespace = $this->getNamespace();
         $isHeavy = $this->askIsHeavy();
         $isTenantAware = $this->askIsTenantAware();
-        $reportName = $this->getReportName($name);
-        $description = $this->getReportDescription($reportName);
+        $reportName = $this->reportName($name);
+        $description = $this->reportDescription($reportName);
         $executionTime = $this->getEstimatedExecutionTime();
         $model = $this->resolveModel();
-
         $path = $this->getPath($namespace, $name);
 
         if ($this->filesystem->exists($path)) {
-            error('Generator [' . $name . '}] already exists at [' . $path . '].');
+            error('Generator [' . $name . '] already exists at [' . $path . '].');
 
             return self::FAILURE;
         }
 
+        app(GeneratorDiscovery::class)->clearCache();
         $this->filesystem->ensureDirectoryExists(dirname($path));
-
-        $stub = filled($model)
-            ? $this->buildModelStub(
-                $namespace,
-                $name,
-                $reportName,
-                $description,
-                $isHeavy,
-                $executionTime,
-                $model,
-                $isTenantAware
-            )
-            : $this->buildPlainStub(
-                $namespace,
-                $name,
-                $reportName,
-                $description,
-                $isHeavy,
-                $executionTime,
-                $isTenantAware
-            );
-
-        $this->filesystem->put($path, $stub);
+        $this->filesystem->put($path, filled($model)
+            ? $this->buildModelStub($namespace, $name, $reportName, $description, $isHeavy, $executionTime, $model, $isTenantAware)
+            : $this->buildPlainStub($namespace, $name, $reportName, $description, $isHeavy, $executionTime, $isTenantAware));
 
         info('Generator [' . $name . '] created successfully at [' . $path . '].');
+        $this->printNextSteps($model, $isTenantAware);
 
+        return self::SUCCESS;
+    }
+
+    private function printNextSteps(?string $model, bool $isTenantAware): void
+    {
         if (filled($model)) {
             info('Model [' . $model . '] is wired into the generator.');
         }
@@ -93,11 +80,9 @@ final class MakeGeneratorCommand extends Command
         info('  - Implement the generate() method with your query logic');
         info('  - Define modifiers, headers, and default parameters');
         info('  - Register a Report: php artisan ' . Reporting::NAME . ':make:report-from-generator');
-
-        return self::SUCCESS;
     }
 
-    private function getGeneratorName(): string
+    private function generatorName(): string
     {
         $name = $this->argument('name');
 
@@ -120,13 +105,19 @@ final class MakeGeneratorCommand extends Command
     private function getNamespace(): string
     {
         /** @var array<int, string> $namespaces */
-        $namespaces = config('reporting.generator_namespaces', ['App\\Reports\\Generators']);
+        $namespaces = config(
+            'reporting.generator_namespaces',
+            ['App\\Reports\\Generators'],
+        );
 
         if (count($namespaces) === 1) {
             return $namespaces[0];
         }
 
-        return select('Which namespace should the generator be created in?', $namespaces);
+        return (string) select(
+            'Which namespace should the generator be created in?',
+            $namespaces,
+        );
     }
 
     private function askIsHeavy(): bool
@@ -152,7 +143,7 @@ final class MakeGeneratorCommand extends Command
         );
     }
 
-    private function getReportName(string $className): string
+    private function reportName(string $className): string
     {
         $default = (string) Str::of($className)
             ->replaceMatches('/Generator$/', '')
@@ -166,7 +157,7 @@ final class MakeGeneratorCommand extends Command
         );
     }
 
-    private function getReportDescription(string $reportName): string
+    private function reportDescription(string $reportName): string
     {
         return text(
             label: 'Describe what this report generates:',
@@ -199,19 +190,11 @@ final class MakeGeneratorCommand extends Command
             return $this->qualifyModel($model);
         }
 
-        $shouldCreate = confirm('Should this generator be backed by an Eloquent model?', default: false);
-
-        if (! $shouldCreate) {
+        if (! confirm('Should this generator be backed by an Eloquent model?', default: false)) {
             return null;
         }
 
-        $input = text(
-            label: 'Which model should be used?',
-            placeholder: 'e.g. User or App\\Models\\User',
-            required: true,
-        );
-
-        return $this->qualifyModel($input);
+        return $this->qualifyModel(text(label: 'Which model should be used?', placeholder: 'e.g. User or App\\Models\\User', required: true));
     }
 
     private function qualifyModel(string $model): string
@@ -226,7 +209,10 @@ final class MakeGeneratorCommand extends Command
     private function getPath(string $namespace, string $name): string
     {
         /** @var array<int, string> $namespaces */
-        $namespaces = config('reporting.generator_namespaces', ['App\\Reports\\Generators']);
+        $namespaces = config(
+            'reporting.generator_namespaces',
+            ['App\\Reports\\Generators'],
+        );
 
         /** @var array<int, string> $paths */
         $paths = config('reporting.generator_paths', [app_path('Reports/Generators')]);
@@ -370,7 +356,13 @@ final class MakeGeneratorCommand extends Command
     private function resolveTenantPlaceholders(bool $isTenantAware): array
     {
         if (! $isTenantAware) {
-            return ['', '', '', '', ''];
+            return [
+                '',
+                '',
+                '',
+                '',
+                '',
+            ];
         }
 
         $imports = implode("\n", [
@@ -383,7 +375,13 @@ final class MakeGeneratorCommand extends Command
         $modifier = '$this->buildTenantModifier(),';
         $defaultParam = "'tenant_ids' => null,\n            ";
 
-        return [$imports, $interface, $trait, $modifier, $defaultParam];
+        return [
+            $imports,
+            $interface,
+            $trait,
+            $modifier,
+            $defaultParam,
+        ];
     }
 
     private function stubPath(string $stub): string

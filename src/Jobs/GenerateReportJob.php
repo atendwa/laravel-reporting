@@ -14,8 +14,7 @@ use Reporting\Models\Report;
 use Reporting\Services\ReportExecutor;
 use Throwable;
 
-final class GenerateReportJob implements //    ShouldBeUnique,
-    ShouldQueue
+final class GenerateReportJob implements ShouldQueue
 {
     use Dispatchable;
     use InteractsWithQueue;
@@ -37,22 +36,18 @@ final class GenerateReportJob implements //    ShouldBeUnique,
         public readonly array $modifiers = [],
         public readonly ?int $userId = null,
         public readonly string $source = ReportSource::SOURCE_MANUAL,
-    ) {
-        config('reporting.queue', 'default');
-        //        $this->onQueue($queue);
-        //        when(filled($queue), fn () => $this->onQueue($queue));
-    }
+    ) {}
 
     /**
      * @throws Throwable
      */
     public function handle(ReportExecutor $reportExecutor): void
     {
-        $reportExecutor->execute($this->report, $this->modifiers, $this->userId, $this->source);
+        $reportExecutor->execute(
+            $this->report,
+            $this->modifiers,
+            $this->userId,
+            $this->source,
+        );
     }
-
-    //    public function uniqueId(): string
-    //    {
-    //        return (string) $this->report->id;
-    //    }
 }

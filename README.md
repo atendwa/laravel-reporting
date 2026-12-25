@@ -1,168 +1,169 @@
-# atendwa/laravel-reporting
+# Reporting for Filament
 
-[![PHP](https://img.shields.io/packagist/dependency-v/atendwa/laravel-reporting/php?label=php&color=777BB4)](composer.json)
-[![Laravel](https://img.shields.io/packagist/dependency-v/atendwa/laravel-reporting/illuminate%2Fcontracts?label=laravel&color=FF2D20)](composer.json)
-[![Filament](https://img.shields.io/packagist/dependency-v/atendwa/laravel-reporting/filament%2Ffilament?label=filament&color=FDAE4B)](composer.json)
-[![Release](https://img.shields.io/packagist/v/atendwa/laravel-reporting?label=release&color=007EC6)](https://packagist.org/packages/atendwa/laravel-reporting)
-[![CI](https://github.com/atendwa/laravel-reporting/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/atendwa/laravel-reporting/actions/workflows/ci.yml)
+[![Latest version](https://img.shields.io/packagist/v/atendwa/laravel-reporting?label=version)](https://packagist.org/packages/atendwa/laravel-reporting)
+[![Tests](https://github.com/atendwa/laravel-reporting/actions/workflows/tests.yml/badge.svg)](https://github.com/atendwa/laravel-reporting/actions/workflows/tests.yml)
+[![License](https://img.shields.io/packagist/l/atendwa/laravel-reporting)](LICENSE.md)
 
-Queue-based reporting for Laravel with a Filament interface: define generators, schedule them, export CSV and PDF, and
-keep the history of every run.
-
-- Define report **generators** (auto-discovered classes) that query your data and export it as CSV and PDF
-- Schedule automated runs via cron expressions
-- Apply dynamic filters/parameters at runtime through a generated Filament form
-- Track every execution with full history (status, duration, file paths, modifiers used)
-- Prevent concurrent execution of heavy reports via cooldown checking
-- Notify users on completion via Filament's notification system
+Write a class that returns rows, and get a report people can run from a Filament panel: a form for its filters, CSV and PDF
+files, schedules, a history of every run, and control over which roles may see it.
 
 ## Requirements
 
-PHP 8.3 or later, Laravel 11, 12 or 13 and Filament 5. A PDF engine: `barryvdh/laravel-dompdf` (default) or `mpdf/mpdf`.
+- PHP 8.3, Laravel 12 or 13, Filament 5
+- [spatie/laravel-permission](https://spatie.be/docs/laravel-permission), with `HasRoles` on your user model
+- a PDF engine: `mpdf/mpdf` (default) or `barryvdh/laravel-dompdf`
+- a queue worker, and the scheduler for scheduled reports
 
 ## Installation
 
+The reporting tables refer to the `roles` table, so set up spatie/laravel-permission first if your app does not use it yet:
+
 ```bash
-composer require atendwa/laravel-reporting
-composer require mpdf/mpdf          # or barryvdh/laravel-dompdf, then set REPORTING_PDF_ENGINE=dompdf
+composer require spatie/laravel-permission
+php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvider"
+php artisan make:notifications-table   # skip if you already have a notifications table
 php artisan migrate
-php artisan reporting:install       # publishes the config and asks where the resources go in the navigation
-php artisan reporting:setup         # Shield permissions, default schedules, registers the discovered generators
 ```
 
-Register the plugin on each panel that should show the reports:
+Then install the package:
+
+```bash
+composer require atendwa/laravel-reporting mpdf/mpdf
+php artisan migrate
+```
+
+Register the plugin:
 
 ```php
 use Reporting\Filament\Plugins\ReportingPlugin;
 
-$panel->plugins([
-    ReportingPlugin::make(),
-]);
+$panel
+    ->databaseNotifications()
+    ->plugin(ReportingPlugin::make());
 ```
 
-## Configuration
+And create the permissions, four default schedules, and a report for each generator you have:
 
-Set in `config/reporting.php`.
+```bash
+php artisan reporting:setup
+```
 
-Key options: `generator_namespaces`, `generator_paths`, `disk`, `directory`, `default_cooldown_minutes`,
-`pdf_engine` (`dompdf`|`mpdf`), `chunk_size`, `pdf_chunk_size`, `logo_path`, `queue`, `cleanup_days`,
-`team_model`.
+With Filament Shield the permissions are generated for the `app` panel, or your default panel if there is no `app`; use
+`--panel=` to choose. Without Shield they are created directly and given to the `super_admin` role.
 
-### Navigation (`navigation.cluster` / `navigation.group`)
+To use dompdf instead, install `barryvdh/laravel-dompdf` and set `REPORTING_PDF_ENGINE=dompdf`.
 
-The Reports, Histories, and Schedules resources are available out of the box under this package's own
-`Reporting\Filament\Clusters\Reporting` cluster: no configuration needed to get started. To place them
-somewhere else in your panel instead, set either key (applied consistently across all three resources):
+## Usage
+
+### Write a report
+
+```bash
+php artisan reporting:make:generator MonthlySales
+php artisan reporting:make:generator MonthlySales --model=Order
+```
+
+The class goes in `app/Reports/Generators`. The two methods that matter most:
 
 ```php
-'navigation' => [
-    // Nest under one of your own clusters instead of the package's built-in one.
-    'cluster' => App\Filament\Clusters\Operations::class,
+public function getModifiers(): array
+{
+    return [
+        ['name' => 'from', 'label' => 'From', 'type' => 'date', 'required' => true],
+        ['name' => 'region', 'label' => 'Region', 'type' => 'select', 'options' => ['north' => 'North', 'south' => 'South']],
+    ];
+}
 
-    // Or, if you don't use a cluster, group them under a plain navigation label.
-    'group' => 'Operations',
-],
+public function generate(array $modifiers): Collection
+{
+    return Order::query()
+        ->where('created_at', '>=', $modifiers['from'])
+        ->get()
+        ->map(fn (Order $order): array => ['number' => $order->number, 'total' => $order->total]);
+}
 ```
 
-`reporting:install` walks you through setting these interactively; `cluster` wins over `group` when both
-are set, since a cluster manages its own top-level navigation entry.
+Modifiers become the form shown before a run. Types: `date`, `select`, `multiselect`, `number` and `text`.
 
-## Usage
+Then register it, which adds it to the Reports page:
 
-1. Scaffold a generator:
+```bash
+php artisan reporting:make:report-from-generator
+```
 
-   ```bash
-   php artisan reporting:make:generator
-   ```
+### Who can see a report
 
-## Configuration
+The `super_admin` role sees everything. Anyone else needs the `ViewAny:Report` permission (and `ViewAny:ReportHistory` for
+past runs) **and** a role listed under the report's "Allowed Roles". A run's files can be opened by the person who started
+it and by anyone who can see that run.
 
-The settings are in `config/reporting.php`.
+### Download from another page
 
-| Key | Environment | Default | What it does |
-|---|---|---|---|
-| `generator_namespaces` | | `App\Reports\Generators` | namespaces searched for generators |
-| `generator_paths` | | `app/Reports/Generators` | folders searched for generators |
-| `disk` | `REPORTING_DISK` | `local` | disk the report files are written to |
-| `directory` | | `reports` | folder on that disk |
-| `default_cooldown_minutes` | | `30` | how long a heavy report's last result is served instead of a new run |
-| `pdf_engine` | `REPORTING_PDF_ENGINE` | `mpdf` | `mpdf` (written incrementally) or `dompdf` (chunks merged with FPDI) |
-| `chunk_size` | | `1000` | rows per chunk when writing CSV |
-| `pdf_chunk_size` | | `500` | rows per chunk when writing PDF; smaller uses less memory |
-| `logo_path` | `REPORTING_LOGO_PATH` | none | absolute path to the logo in PDF headers |
-| `pdf_font.name`, `pdf_font.path` | `REPORTING_PDF_FONT_NAME`, `REPORTING_PDF_FONT_PATH` | mPDF's own font | a TTF font for mPDF reports; set both |
-| `queue` | `REPORTING_QUEUE` | `QUEUE_CONNECTION` | queue the report jobs go on |
-| `cleanup_days` | | `90` | history kept by `reporting:prune` |
-| `team_model` | `REPORTING_TEAM_MODEL` | none | the team model, only for tenant-aware generators |
-| `navigation.cluster` | `REPORTING_NAVIGATION_CLUSTER` | the package's `Reporting` cluster | a cluster of yours to put the resources in |
-| `navigation.group` | `REPORTING_NAVIGATION_GROUP` | none | a navigation group, used when there is no cluster |
+```php
+use Reporting\Filament\Actions\ReportDownloadAction;
 
-`navigation.cluster` wins when both navigation keys are set, because a cluster has its own navigation entry. The
-setting applies to all three resources: Reports, Histories and Schedules.
+ReportDownloadAction::for(MonthlySales::class, ['region' => 'north'])
+```
 
-## Usage
+This runs the report at once and streams the file. Filters passed here are fixed and left out of the form. The action does
+not check the report's allowed roles, so add `->visible(...)` or `->authorize(...)` where you use it.
 
-### Concepts
+### Schedules and heavy reports
 
-**Generators** live in `App\Reports\Generators` (configurable via `reporting.generator_namespaces` /
-`reporting.generator_paths`) and implement `GeneratorInterface`. The methods you'll actually write are
-`generate()`, `getHeaders()`, `getModifiers()`, and `getDefaultParameters()`. Everything else (UI, queuing,
-file export, cooldown checking) is handled by the package.
+Attach schedules to a report on its page. They run through `reporting:run`, so Laravel's scheduler must be running.
 
-**Modifiers** are filters your generator declares: the package turns them into Filament form fields
-automatically. Supported types: `date_range`, `select`, `multiselect`, `text`, `number`.
+A report marked heavy cannot be run again until its cooldown has passed.
 
-**Heavy reports** (`isHeavy(): true`) get a cooldown window (`reporting.default_cooldown_minutes`) so a
-cached recent result is served instead of re-running the report. Set `estimateExecutionTime()` for
-context in the UI.
+### Teams
 
-**Schedules** are reusable cron configurations that can be attached to multiple reports via a relation
-manager in Filament.
-
-**Tenant-aware generators**: the `Reporting\Generator\Concerns\IsTenantAware` trait is opt-in and scopes
-data/options to a team/tenant model. Set `reporting.team_model` to your tenant model's FQCN before using
-it; the model must expose an `is_default` boolean column, and your user model must expose a `teams()`
-relation.
+Add the `Reporting\Generator\Concerns\IsTenantAware` trait to limit a report to the user's teams. Set
+`reporting.team_model`; that model needs an `is_default` column and your user model a `teams()` relation.
 
 ### Commands
 
-| Command                                | Purpose                                                    |
-|-----------------------------------------|-------------------------------------------------------------|
-| `reporting:install`                     | Publish config and set the navigation cluster/group           |
-| `reporting:run {report}`                | Manually trigger a report                                   |
-| `reporting:make:generator`              | Scaffold a new report generator class                       |
-| `reporting:make:report-from-generator`  | Create a Report model from a discovered generator            |
-| `reporting:prune --days=90`             | Delete old history rows/files                                |
-| `reporting:cache:clear`                 | Refresh the generator discovery cache                        |
-| `reporting:plugin:reset`                | Truncate all reporting tables                                |
-| `reporting:plugin:test`                 | Run this package's own test suite with a coverage score      |
-| `reporting:setup`                       | Generate Shield permissions, seed schedules, register generators |
+| Command | Purpose |
+|---|---|
+| `reporting:setup` | create permissions, default schedules and reports |
+| `reporting:install` | publish the config and choose where the pages go in the navigation |
+| `reporting:make:generator` | scaffold a generator |
+| `reporting:make:report-from-generator` | register generators as reports |
+| `reporting:run {report}` | queue a report |
+| `reporting:prune --days=90` | delete old runs and their files; runs daily |
+| `reporting:cache:clear` | refresh the list of generators |
+| `reporting:plugin:reset` | empty all reporting tables |
 
-## Extending
+## Configuration
 
-Write a generator for each report (see "Concepts"): implement `GeneratorInterface`, or scaffold one with
-`reporting:make:generator`, and declare its modifiers so the package builds the form. Add `IsTenantAware` to scope a
-generator to the current team.
+`php artisan vendor:publish --tag=reporting-config` publishes `config/reporting.php`.
+
+| Key | Environment | Default | Meaning |
+|---|---|---|---|
+| `generator_namespaces`, `generator_paths` | | `App\Reports\Generators` | where generators are looked for |
+| `disk` | `REPORTING_DISK` | `local` | disk for report files; keep it private |
+| `directory` | | `reports` | folder on that disk |
+| `default_cooldown_minutes` | | `30` | cooldown for heavy reports |
+| `pdf_engine` | `REPORTING_PDF_ENGINE` | `mpdf` | `mpdf` or `dompdf` |
+| `chunk_size`, `pdf_chunk_size` | | `1000`, `500` | rows written at a time |
+| `logo_path` | `REPORTING_LOGO_PATH` | none | absolute path to a logo for PDF headers |
+| `pdf_font.name`, `pdf_font.path` | `REPORTING_PDF_FONT_NAME`, `REPORTING_PDF_FONT_PATH` | mPDF's own | a TTF font; set both |
+| `cleanup_days` | | `90` | days of history `reporting:prune` keeps |
+| `super_admin_role` | `REPORTING_SUPER_ADMIN_ROLE` | `super_admin` | role that sees every report |
+| `team_model` | `REPORTING_TEAM_MODEL` | none | for team-limited reports |
+| `navigation.cluster` | `REPORTING_NAVIGATION_CLUSTER` | the package's own | cluster to put the pages in |
+| `navigation.group` | `REPORTING_NAVIGATION_GROUP` | none | navigation group |
+
+The `queue` key has no effect yet: report jobs go on your connection's default queue.
 
 ## Testing
 
 ```bash
 composer install
-composer quality   # Pint, Rector, PHPStan, Pest
+composer quality   # Pint, Rector, PHPStan and Pest
 ```
 
-## Contributing
-
-Open an issue or a pull request against `develop`. Run `composer quality` before pushing.
-
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md).
-
-## Changelog
-
-See [CHANGELOG.md](CHANGELOG.md).
+See [CHANGELOG.md](https://github.com/atendwa/laravel-reporting/blob/develop/CHANGELOG.md).
 
 ## License
 
-The MIT License (MIT). See [LICENSE.md](LICENSE.md).
+MIT. See [LICENSE.md](https://github.com/atendwa/laravel-reporting/blob/develop/LICENSE.md).

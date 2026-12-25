@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Reporting\Commands;
 
+use Filament\Facades\Filament;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use InvalidArgumentException;
+use ReflectionException;
 use Reporting\Consts\Reporting;
 use Reporting\Contracts\TenantAwareInterface;
 use Reporting\Exceptions\GeneratorNotFoundException;
@@ -15,20 +18,31 @@ use Reporting\Filament\Resources\ReportResource;
 use Reporting\Models\Report;
 use Reporting\Models\ReportingSchedule;
 use Reporting\Services\GeneratorDiscovery;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Symfony\Component\Console\Exception\CommandNotFoundException;
 
 final class SetupCommand extends Command
 {
-    protected $signature = Reporting::NAME . ':setup';
+    private const array ABILITIES = [
+        'ViewAny', 'View', 'Create', 'Update', 'Delete', 'DeleteAny', 'Restore', 'RestoreAny', 'ForceDelete', 'ForceDeleteAny',
+        'Replicate',
+    ];
 
-    protected $description = 'Set up the Reporting plugin: generate Shield permissions, seed schedules, '
+    protected $signature = Reporting::NAME . ':setup
+        {--panel= : The panel Shield generates the permissions for}';
+
+    protected $description = 'Set up the Reporting plugin: create permissions, seed schedules, '
         . 'and register generators';
 
     /**
      * @throws GeneratorNotFoundException
+     * @throws InvalidArgumentException
+     * @throws ReflectionException
      */
     public function handle(GeneratorDiscovery $generatorDiscovery): int
     {
-        $this->generateShieldPermissions();
+        $this->createPermissions();
         $this->seedSchedules();
         $this->registerGenerators($generatorDiscovery);
 
@@ -37,15 +51,25 @@ final class SetupCommand extends Command
         return self::SUCCESS;
     }
 
-    private function generateShieldPermissions(): void
+    /**
+     * @throws InvalidArgumentException
+     * @throws CommandNotFoundException
+     */
+    private function createPermissions(): void
     {
-        $this->components->info('Generating Shield permissions...');
-
         $resources = [
             ReportResource::class,
             ReportHistoryResource::class,
             ReportingScheduleResource::class,
         ];
+
+        if (! array_key_exists('shield:generate', Artisan::all())) {
+            $this->createPermissionsDirectly($resources);
+
+            return;
+        }
+
+        $this->components->info('Generating Shield permissions...');
 
         foreach ($resources as $resource) {
             $resourceName = class_basename($resource);
@@ -54,13 +78,49 @@ final class SetupCommand extends Command
                 '--ignore-existing-policies' => true,
                 '--resource' => $resourceName,
                 '--no-interaction' => true,
-                '--panel' => 'app',
+                '--panel' => $this->panel(),
             ]);
 
             $this->components->info(sprintf('  Permissions generated for %s.', $resourceName));
         }
     }
 
+    /**
+     * Without Filament Shield, the permissions the policies check are created through spatie/laravel-permission and given
+     * to the super admin role.
+     *
+     * @param  list<class-string>  $resources
+     */
+    private function createPermissionsDirectly(array $resources): void
+    {
+        $this->components->info('Creating permissions...');
+
+        $administrators = Role::findOrCreate(config()->string('reporting.super_admin_role', 'super_admin'));
+        $separator = config()->string('filament-shield.permissions.separator', ':');
+
+        foreach ($resources as $resource) {
+            foreach (self::ABILITIES as $ability) {
+                $administrators->givePermissionTo(
+                    Permission::findOrCreate($ability . $separator . str_replace('Resource', '', class_basename($resource))),
+                );
+            }
+        }
+    }
+
+    private function panel(): string
+    {
+        $panel = $this->option('panel');
+
+        if (is_string($panel) && $panel !== '') {
+            return $panel;
+        }
+
+        return array_key_exists('app', Filament::getPanels()) ? 'app' : Filament::getDefaultPanel()->getId();
+    }
+
+    /**
+     * @throws InvalidArgumentException
+     */
     private function seedSchedules(): void
     {
         $this->components->info('Seeding default schedules...');
@@ -108,12 +168,15 @@ final class SetupCommand extends Command
 
     /**
      * @throws GeneratorNotFoundException
+     * @throws InvalidArgumentException
+     * @throws ReflectionException
      */
     private function registerGenerators(GeneratorDiscovery $generatorDiscovery): void
     {
         $this->components->info('Auto-registering discovered generators...');
 
-        $options = $generatorDiscovery->getGeneratorOptions();
+        $generatorDiscovery->clearCache();
+        $options = $generatorDiscovery->generatorOptions();
 
         if (blank($options)) {
             $this->components->warn('  No generators found. Check your generator paths in config/reporting.php.');

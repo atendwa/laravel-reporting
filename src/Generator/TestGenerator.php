@@ -16,6 +16,7 @@ final class TestGenerator implements GeneratorInterface
      */
     public function generate(array $modifiers): Collection
     {
+        /** @var Collection<int, array<string, mixed>> $rows */
         $rows = collect([
             [
                 'id' => 1,
@@ -92,7 +93,13 @@ final class TestGenerator implements GeneratorInterface
      */
     public function getHeaders(): array
     {
-        return ['ID', 'Name', 'Category', 'Amount', 'Date'];
+        return [
+            'ID',
+            'Name',
+            'Category',
+            'Amount',
+            'Date',
+        ];
     }
 
     public function getName(): string

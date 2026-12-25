@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Models\User;
 use Illuminate\Support\Facades\File;
 
 afterEach(function (): void {
@@ -119,7 +118,7 @@ it('fails when generator already exists', function (): void {
 it('generates valid php syntax', function (): void {
     $this->artisan('reporting:make:generator', [
         'name' => 'SyntaxCheck',
-        '--model' => User::class,
+        '--model' => 'App\\Models\\User',
     ])
         ->expectsQuestion('Is this a heavy/resource-intensive report?', false)
         ->expectsQuestion('Should this generator be tenant-aware?', false)

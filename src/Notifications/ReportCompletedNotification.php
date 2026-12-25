@@ -21,7 +21,9 @@ final class ReportCompletedNotification
         /** @var class-string<Model> $userModel */
         $userModel = config('auth.providers.users.model');
 
-        $user = $userModel::query()->select(['id', 'name'])->find($reportHistory->triggered_by_user_id);
+        $user = $userModel::query()
+            ->select(['id', 'name'])
+            ->find($reportHistory->triggered_by_user_id);
 
         if (blank($user)) {
             return;
@@ -45,6 +47,14 @@ final class ReportCompletedNotification
         $actions = [];
 
         if (filled($reportHistory->pdf_file_path)) {
+            $actions[] = Action::make('preview_pdf')
+                ->label('Preview')
+                ->icon('heroicon-o-eye')
+                ->button()
+                ->color('info')
+                ->url(route('reporting.preview', $reportHistory))
+                ->openUrlInNewTab();
+
             $actions[] = Action::make('download_pdf')
                 ->label('Download PDF')
                 ->icon('heroicon-o-document')
