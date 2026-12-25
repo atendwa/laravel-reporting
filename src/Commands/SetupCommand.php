@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Commands;
+namespace Atendwa\Reporting\Commands;
 
+use Atendwa\Reporting\Consts\Reporting;
+use Atendwa\Reporting\Contracts\TenantAwareInterface;
+use Atendwa\Reporting\Exceptions\GeneratorNotFoundException;
+use Atendwa\Reporting\Filament\Resources\ReportHistoryResource;
+use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource;
+use Atendwa\Reporting\Filament\Resources\ReportResource;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Models\ReportingSchedule;
+use Atendwa\Reporting\Services\GeneratorDiscovery;
 use Filament\Facades\Filament;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 use InvalidArgumentException;
 use ReflectionException;
-use Reporting\Consts\Reporting;
-use Reporting\Contracts\TenantAwareInterface;
-use Reporting\Exceptions\GeneratorNotFoundException;
-use Reporting\Filament\Resources\ReportHistoryResource;
-use Reporting\Filament\Resources\ReportingScheduleResource;
-use Reporting\Filament\Resources\ReportResource;
-use Reporting\Models\Report;
-use Reporting\Models\ReportingSchedule;
-use Reporting\Services\GeneratorDiscovery;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Symfony\Component\Console\Exception\CommandNotFoundException;

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Reporting\Exceptions\GeneratorNotFoundException;
-use Reporting\Generator\TestGenerator;
-use Reporting\Services\GeneratorDiscovery;
+use Atendwa\Reporting\Exceptions\GeneratorNotFoundException;
+use Atendwa\Reporting\Generator\TestGenerator;
+use Atendwa\Reporting\Services\GeneratorDiscovery;
 
 it('validates a valid generator class', function (): void {
     $generatorDiscovery = app(GeneratorDiscovery::class);

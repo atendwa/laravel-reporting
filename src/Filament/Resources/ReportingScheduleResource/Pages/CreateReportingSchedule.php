@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Resources\ReportingScheduleResource\Pages;
+namespace Atendwa\Reporting\Filament\Resources\ReportingScheduleResource\Pages;
 
+use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource;
 use Filament\Resources\Pages\CreateRecord;
-use Reporting\Filament\Resources\ReportingScheduleResource;
 
 final class CreateReportingSchedule extends CreateRecord
 {

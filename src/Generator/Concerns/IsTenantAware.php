@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Generator\Concerns;
+namespace Atendwa\Reporting\Generator\Concerns;
 
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Support\Access;
+use Atendwa\Reporting\Support\Scalar;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
-use Reporting\Models\Report;
-use Reporting\Support\Access;
-use Reporting\Support\Scalar;
 use RuntimeException;
 
 /**

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Consts;
+namespace Atendwa\Reporting\Consts;
 
-use Reporting\Models\Report;
-use Reporting\Models\ReportHistory;
-use Reporting\Models\ReportingSchedule;
-use Reporting\Models\ReportSchedule;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Models\ReportHistory;
+use Atendwa\Reporting\Models\ReportingSchedule;
+use Atendwa\Reporting\Models\ReportSchedule;
 
 final class Reporting
 {

@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Models;
+namespace Atendwa\Reporting\Models;
 
+use Atendwa\Reporting\Concerns\HasPluginPrefixedTableName;
+use Atendwa\Reporting\Concerns\IsPrunable;
+use Atendwa\Reporting\Concerns\ModelFactoryHelpers;
+use Atendwa\Reporting\Database\Factories\ReportingScheduleFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,11 +15,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
-use Reporting\Concerns\HasPluginPrefixedTableName;
-use Reporting\Concerns\IsPrunable;
-use Reporting\Concerns\ModelFactoryHelpers;
-use Reporting\Consts\Reporting;
-use Reporting\Database\Factories\ReportingScheduleFactory;
 
 /**
  * @property int $id
@@ -58,11 +57,6 @@ final class ReportingSchedule extends Model
             ->belongsToMany(Report::class, (new ReportSchedule)->getTable())
             ->withPivot('is_active')
             ->withTimestamps();
-    }
-
-    protected function getPluginName(): string
-    {
-        return Reporting::NAME;
     }
 
     /**

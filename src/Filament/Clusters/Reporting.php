@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Clusters;
+namespace Atendwa\Reporting\Filament\Clusters;
 
 use BackedEnum;
 use Filament\Clusters\Cluster;

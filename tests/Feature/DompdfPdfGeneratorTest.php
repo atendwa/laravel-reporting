@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Reporting\Contracts\PdfGeneratorContract;
-use Reporting\Generator\TestGenerator;
-use Reporting\Services\DompdfPdfGenerator;
+use Atendwa\Reporting\Contracts\PdfGeneratorContract;
+use Atendwa\Reporting\Generator\TestGenerator;
+use Atendwa\Reporting\Services\DompdfPdfGenerator;
 
 it('is the pdf generator when the dompdf engine is configured', function (): void {
     config(['reporting.pdf_engine' => 'dompdf']);

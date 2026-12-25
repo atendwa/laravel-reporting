@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Reporting\Models\Report;
-use Reporting\Models\ReportingSchedule;
-use Reporting\Models\ReportSchedule;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Models\ReportingSchedule;
+use Atendwa\Reporting\Models\ReportSchedule;
 
 it('creates a schedule via factory', function (): void {
     $schedule = ReportingSchedule::factory()->create();

@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
+use Atendwa\Reporting\Consts\ReportSource;
+use Atendwa\Reporting\Consts\ReportStatus;
+use Atendwa\Reporting\Events\ReportFailed;
+use Atendwa\Reporting\Events\ReportGenerated;
+use Atendwa\Reporting\Events\ReportGenerationStarted;
+use Atendwa\Reporting\Generator\TestGenerator;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Models\ReportHistory;
+use Atendwa\Reporting\Models\ReportSchedule;
+use Atendwa\Reporting\Services\ReportExecutor;
 use Illuminate\Support\Facades\Event;
-use Reporting\Consts\ReportSource;
-use Reporting\Consts\ReportStatus;
-use Reporting\Events\ReportFailed;
-use Reporting\Events\ReportGenerated;
-use Reporting\Events\ReportGenerationStarted;
-use Reporting\Generator\TestGenerator;
-use Reporting\Models\Report;
-use Reporting\Models\ReportHistory;
-use Reporting\Models\ReportSchedule;
-use Reporting\Services\ReportExecutor;
 
 beforeEach(function (): void {
     Event::fake();

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Reporting\Generator\TestGenerator;
-use Reporting\Services\GeneratorDiscovery;
+use Atendwa\Reporting\Generator\TestGenerator;
+use Atendwa\Reporting\Services\GeneratorDiscovery;
 
 it('is recognised as a generator', function (): void {
     expect((new GeneratorDiscovery)->isValidGenerator(TestGenerator::class))->toBeTrue();

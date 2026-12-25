@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Tests;
+namespace Atendwa\Reporting\Tests;
 
+use Atendwa\Reporting\Providers\ReportingServiceProvider;
 use Barryvdh\DomPDF\ServiceProvider as DomPdfServiceProvider;
 use BladeUI\Heroicons\BladeHeroiconsServiceProvider;
 use BladeUI\Icons\BladeIconsServiceProvider;
@@ -21,7 +22,6 @@ use Illuminate\Testing\PendingCommand;
 use Livewire\LivewireServiceProvider;
 use LogicException;
 use Orchestra\Testbench\TestCase as Orchestra;
-use Reporting\Providers\ReportingServiceProvider;
 use RuntimeException;
 use Spatie\Permission\PermissionServiceProvider;
 use Support\Models\User;
@@ -50,7 +50,7 @@ class TestCase extends Orchestra
 
         Factory::guessFactoryNamesUsing(
             function (string $modelName): string {
-                $factory = 'Reporting\\Database\\Factories\\' . class_basename($modelName) . 'Factory';
+                $factory = 'Atendwa\\Reporting\\Database\\Factories\\' . class_basename($modelName) . 'Factory';
 
                 return is_a($factory, Factory::class, true) ? $factory : throw new RuntimeException($factory . ' does not exist.');
             }

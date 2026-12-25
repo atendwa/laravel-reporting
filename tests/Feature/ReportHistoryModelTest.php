@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Reporting\Consts\ReportStatus;
-use Reporting\Models\Report;
-use Reporting\Models\ReportHistory;
+use Atendwa\Reporting\Consts\ReportStatus;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Models\ReportHistory;
 
 it('creates history via factory', function (): void {
     $history = ReportHistory::factory()->create();

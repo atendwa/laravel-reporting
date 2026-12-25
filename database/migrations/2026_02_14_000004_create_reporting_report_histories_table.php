@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use Atendwa\Reporting\Database\PluginMigration;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Models\ReportHistory;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Reporting\Database\PluginMigration;
-use Reporting\Models\Report;
-use Reporting\Models\ReportHistory;
 
 return new class extends PluginMigration
 {

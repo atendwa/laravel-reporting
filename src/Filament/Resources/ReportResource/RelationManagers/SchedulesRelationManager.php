@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Resources\ReportResource\RelationManagers;
+namespace Atendwa\Reporting\Filament\Resources\ReportResource\RelationManagers;
 
+use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource;
 use Filament\Actions\AttachAction;
 use Filament\Actions\DetachAction;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Table;
-use Reporting\Filament\Resources\ReportingScheduleResource;
 use Throwable;
 
 final class SchedulesRelationManager extends RelationManager

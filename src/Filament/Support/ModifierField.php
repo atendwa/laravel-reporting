@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Support;
+namespace Atendwa\Reporting\Filament\Support;
 
+use Atendwa\Reporting\Support\Scalar;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Reporting\Support\Scalar;
 
 final class ModifierField
 {

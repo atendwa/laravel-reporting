@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
+use Atendwa\Reporting\Commands\CleanupReportsCommand;
 use Illuminate\Support\Facades\Schedule;
-use Reporting\Commands\CleanupReportsCommand;
 
 Schedule::command(CleanupReportsCommand::class)->daily();

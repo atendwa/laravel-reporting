@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Resources\ReportResource\Pages;
+namespace Atendwa\Reporting\Filament\Resources\ReportResource\Pages;
 
+use Atendwa\Reporting\Filament\Resources\ReportResource;
+use Atendwa\Reporting\Support\Access;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
-use Reporting\Filament\Resources\ReportResource;
-use Reporting\Support\Access;
 
 final class EditReport extends EditRecord
 {

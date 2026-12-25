@@ -85,7 +85,7 @@
                 @forelse ($rows as $row)
                     <tr>
                         @foreach ($headers as $header)
-                            <td>{{ \Reporting\Support\RowValue::for($row, $header) }}</td>
+                            <td>{{ \Atendwa\Reporting\Support\RowValue::for($row, $header) }}</td>
                         @endforeach
                     </tr>
                 @empty

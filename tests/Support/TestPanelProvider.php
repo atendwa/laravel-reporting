@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Support;
 
+use Atendwa\Reporting\Filament\Plugins\ReportingPlugin;
+use Atendwa\Reporting\Tests\TestCase;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Reporting\Filament\Plugins\ReportingPlugin;
-use Reporting\Tests\TestCase;
 
 class TestPanelProvider extends PanelProvider
 {

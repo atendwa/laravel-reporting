@@ -2,19 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Models;
+namespace Atendwa\Reporting\Models;
 
+use Atendwa\Reporting\Concerns\HasPluginPrefixedTableName;
+use Atendwa\Reporting\Concerns\IsPrunable;
+use Atendwa\Reporting\Concerns\ModelFactoryHelpers;
+use Atendwa\Reporting\Consts\ReportStatus;
+use Atendwa\Reporting\Database\Factories\ReportHistoryFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
-use Reporting\Concerns\HasPluginPrefixedTableName;
-use Reporting\Concerns\IsPrunable;
-use Reporting\Concerns\ModelFactoryHelpers;
-use Reporting\Consts\Reporting;
-use Reporting\Consts\ReportStatus;
-use Reporting\Database\Factories\ReportHistoryFactory;
 
 /**
  * @property int $id
@@ -103,11 +102,6 @@ final class ReportHistory extends Model
         }
 
         return round($size, 2) . ' ' . $units[$unitIndex];
-    }
-
-    protected function getPluginName(): string
-    {
-        return Reporting::NAME;
     }
 
     /**

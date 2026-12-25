@@ -2,8 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Resources\ReportResource\Actions;
+namespace Atendwa\Reporting\Filament\Resources\ReportResource\Actions;
 
+use Atendwa\Reporting\Contracts\TenantAwareInterface;
+use Atendwa\Reporting\Exceptions\GeneratorNotFoundException;
+use Atendwa\Reporting\Filament\Support\ModifierField;
+use Atendwa\Reporting\Jobs\GenerateReportJob;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Services\GeneratorDiscovery;
+use Atendwa\Reporting\Support\Access;
+use Atendwa\Reporting\Support\Scalar;
+use Atendwa\Reporting\Utilities\CooldownChecker;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -13,15 +22,6 @@ use Filament\Schemas\Components\Component;
 use Filament\Support\Exceptions\Cancel;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use ReflectionException;
-use Reporting\Contracts\TenantAwareInterface;
-use Reporting\Exceptions\GeneratorNotFoundException;
-use Reporting\Filament\Support\ModifierField;
-use Reporting\Jobs\GenerateReportJob;
-use Reporting\Models\Report;
-use Reporting\Services\GeneratorDiscovery;
-use Reporting\Support\Access;
-use Reporting\Support\Scalar;
-use Reporting\Utilities\CooldownChecker;
 
 final class GenerateReportAction extends Action
 {

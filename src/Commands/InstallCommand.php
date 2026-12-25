@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Commands;
+namespace Atendwa\Reporting\Commands;
 
+use Atendwa\Reporting\Consts\Reporting;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 use InvalidArgumentException;
 use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\text;
-use Reporting\Consts\Reporting;
 use Symfony\Component\Console\Exception\CommandNotFoundException;
 
 final class InstallCommand extends Command

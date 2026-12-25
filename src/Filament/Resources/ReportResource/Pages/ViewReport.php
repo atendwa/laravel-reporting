@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Resources\ReportResource\Pages;
+namespace Atendwa\Reporting\Filament\Resources\ReportResource\Pages;
 
+use Atendwa\Reporting\Filament\Resources\ReportResource;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Support\Access;
 use Filament\Resources\Pages\ViewRecord;
-use Reporting\Filament\Resources\ReportResource;
-use Reporting\Models\Report;
-use Reporting\Support\Access;
 use RuntimeException;
 
 final class ViewReport extends ViewRecord

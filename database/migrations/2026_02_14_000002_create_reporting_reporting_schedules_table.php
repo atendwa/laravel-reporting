@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
+use Atendwa\Reporting\Database\PluginMigration;
+use Atendwa\Reporting\Models\ReportingSchedule;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Reporting\Database\PluginMigration;
-use Reporting\Models\ReportingSchedule;
 
 return new class extends PluginMigration
 {

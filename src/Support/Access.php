@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Support;
+namespace Atendwa\Reporting\Support;
 
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Models\ReportHistory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
-use Reporting\Models\Report;
-use Reporting\Models\ReportHistory;
 use RuntimeException;
 
 final class Access

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Resources\ReportHistoryResource\Pages;
+namespace Atendwa\Reporting\Filament\Resources\ReportHistoryResource\Pages;
 
+use Atendwa\Reporting\Filament\Resources\ReportHistoryResource;
+use Atendwa\Reporting\Models\ReportHistory;
+use Atendwa\Reporting\Support\Access;
 use Filament\Resources\Pages\ViewRecord;
-use Reporting\Filament\Resources\ReportHistoryResource;
-use Reporting\Models\ReportHistory;
-use Reporting\Support\Access;
 use RuntimeException;
 
 final class ViewReportHistory extends ViewRecord

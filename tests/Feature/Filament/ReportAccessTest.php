@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Reporting\Database\Factories\ReportFactory;
-use Reporting\Filament\Resources\ReportHistoryResource;
-use Reporting\Filament\Resources\ReportResource;
-use Reporting\Filament\Resources\ReportResource\Pages\EditReport;
-use Reporting\Filament\Resources\ReportResource\Pages\ListReports;
+use Atendwa\Reporting\Database\Factories\ReportFactory;
+use Atendwa\Reporting\Filament\Resources\ReportHistoryResource;
+use Atendwa\Reporting\Filament\Resources\ReportResource;
+use Atendwa\Reporting\Filament\Resources\ReportResource\Pages\EditReport;
+use Atendwa\Reporting\Filament\Resources\ReportResource\Pages\ListReports;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Support\Models\User;

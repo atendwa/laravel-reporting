@@ -152,8 +152,8 @@ it('creates a tenant-aware generator via --tenant flag', function (): void {
     $contents = File::get($path);
 
     expect($contents)
-        ->toContain('use Reporting\\Contracts\\TenantAwareInterface;')
-        ->toContain('use Reporting\\Generator\\Concerns\\IsTenantAware;')
+        ->toContain('use Atendwa\\Reporting\\Contracts\\TenantAwareInterface;')
+        ->toContain('use Atendwa\\Reporting\\Generator\\Concerns\\IsTenantAware;')
         ->toContain('implements GeneratorInterface, TenantAwareInterface')
         ->toContain('use IsTenantAware;')
         ->toContain('$this->buildTenantModifier()')
@@ -177,7 +177,7 @@ it('creates a tenant-aware generator via prompt', function (): void {
     $contents = File::get($path);
 
     expect($contents)
-        ->toContain('use Reporting\\Generator\\Concerns\\IsTenantAware;')
+        ->toContain('use Atendwa\\Reporting\\Generator\\Concerns\\IsTenantAware;')
         ->toContain('use IsTenantAware;')
         ->toContain('$this->buildTenantModifier()');
 });

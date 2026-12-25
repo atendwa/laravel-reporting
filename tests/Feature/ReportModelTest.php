@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-use Reporting\Models\Report;
-use Reporting\Models\ReportingSchedule;
-use Reporting\Models\ReportSchedule;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Models\ReportHistory;
+use Atendwa\Reporting\Models\ReportingSchedule;
+use Atendwa\Reporting\Models\ReportSchedule;
 
 it('creates a report via factory', function (): void {
     $report = Report::factory()->create();
@@ -45,4 +46,15 @@ it('has schedules relationship via pivot', function (): void {
 
     expect($report->schedules)->toHaveCount(1);
     expect($report->reportSchedules)->toHaveCount(1);
+});
+
+it('puts the configured prefix in front of its tables', function (): void {
+    expect((new Report)->getTable())->toBe('r_reports')
+        ->and((new ReportHistory)->getTable())->toBe('r_report_histories')
+        ->and((new ReportSchedule)->getTable())->toBe('r_report_schedules')
+        ->and((new ReportingSchedule)->getTable())->toBe('r_reporting_schedules');
+
+    config(['reporting.table_prefix' => 'acme_']);
+
+    expect((new Report)->getTable())->toBe('acme_reports');
 });

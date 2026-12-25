@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Commands;
+namespace Atendwa\Reporting\Commands;
 
+use Atendwa\Reporting\Consts\Reporting;
+use Atendwa\Reporting\Services\GeneratorDiscovery;
 use Illuminate\Console\Command;
 use function Laravel\Prompts\info;
-use Reporting\Consts\Reporting;
-use Reporting\Services\GeneratorDiscovery;
 
 final class ClearGeneratorCacheCommand extends Command
 {

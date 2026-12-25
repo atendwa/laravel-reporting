@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
+use Atendwa\Reporting\Consts\Reporting;
+use Atendwa\Reporting\Database\Factories\ReportFactory;
+use Atendwa\Reporting\Models\Report;
 use Illuminate\Support\Facades\Artisan;
-use Reporting\Consts\Reporting;
-use Reporting\Database\Factories\ReportFactory;
-use Reporting\Models\Report;
 
 it('keeps the existing reports when re-registering the generators fails part-way', function (): void {
     config(['reporting.generator_paths' => [__DIR__ . '/../../src/Generator']]);

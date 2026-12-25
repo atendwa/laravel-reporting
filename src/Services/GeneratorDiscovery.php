@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Services;
+namespace Atendwa\Reporting\Services;
 
+use Atendwa\Reporting\Consts\CacheKeys;
+use Atendwa\Reporting\Consts\CacheTtl;
+use Atendwa\Reporting\Contracts\GeneratorInterface;
+use Atendwa\Reporting\Exceptions\GeneratorNotFoundException;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use ReflectionClass;
 use ReflectionException;
-use Reporting\Consts\CacheKeys;
-use Reporting\Consts\CacheTtl;
-use Reporting\Contracts\GeneratorInterface;
-use Reporting\Exceptions\GeneratorNotFoundException;
 use RuntimeException;
 
 final class GeneratorDiscovery

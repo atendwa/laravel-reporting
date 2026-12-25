@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
+use Atendwa\Reporting\Models\ReportSchedule;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Event as ScheduledEvent;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use Reporting\Models\ReportSchedule;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 

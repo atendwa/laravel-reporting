@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use Atendwa\Reporting\Contracts\PdfGeneratorContract;
+use Atendwa\Reporting\Generator\TestGenerator;
+use Atendwa\Reporting\Services\MpdfPdfGenerator;
 use Mpdf\HTMLParserMode;
 use Mpdf\Mpdf;
-use Reporting\Contracts\PdfGeneratorContract;
-use Reporting\Generator\TestGenerator;
-use Reporting\Services\MpdfPdfGenerator;
 
 it('is the pdf generator when the mpdf engine is configured', function (): void {
     config(['reporting.pdf_engine' => 'mpdf']);
