@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Exceptions;
+namespace Atendwa\Reporting\Exceptions;
 
 use RuntimeException;
 

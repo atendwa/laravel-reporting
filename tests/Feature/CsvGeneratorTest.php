@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Reporting\Generator\TestGenerator;
-use Reporting\Services\CsvGenerator;
+use Atendwa\Reporting\Generator\TestGenerator;
+use Atendwa\Reporting\Services\CsvGenerator;
 
 it('generates a csv file with headers and data', function (): void {
     $generator = new TestGenerator;

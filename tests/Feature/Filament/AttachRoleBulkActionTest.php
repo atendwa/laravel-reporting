@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use Atendwa\Reporting\Database\Factories\ReportFactory;
+use Atendwa\Reporting\Filament\Resources\ReportResource\Pages\ListReports;
+use Atendwa\Reporting\Tests\TestCase;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
-use Reporting\Database\Factories\ReportFactory;
-use Reporting\Filament\Resources\ReportResource\Pages\ListReports;
-use Reporting\Tests\TestCase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Support\Models\User;

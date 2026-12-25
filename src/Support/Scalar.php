@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Support;
+namespace Atendwa\Reporting\Support;
 
 use Stringable;
 

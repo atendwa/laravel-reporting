@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Commands;
+namespace Atendwa\Reporting\Commands;
 
+use Atendwa\Reporting\Consts\Reporting;
+use Atendwa\Reporting\Services\GeneratorDiscovery;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
@@ -13,8 +15,6 @@ use function Laravel\Prompts\error;
 use function Laravel\Prompts\info;
 use function Laravel\Prompts\select;
 use function Laravel\Prompts\text;
-use Reporting\Consts\Reporting;
-use Reporting\Services\GeneratorDiscovery;
 
 final class MakeGeneratorCommand extends Command
 {
@@ -366,8 +366,8 @@ final class MakeGeneratorCommand extends Command
         }
 
         $imports = implode("\n", [
-            'use Reporting\Contracts\TenantAwareInterface;',
-            'use Reporting\Generator\Concerns\IsTenantAware;',
+            'use Atendwa\Reporting\Contracts\TenantAwareInterface;',
+            'use Atendwa\Reporting\Generator\Concerns\IsTenantAware;',
         ]);
 
         $interface = ', TenantAwareInterface';

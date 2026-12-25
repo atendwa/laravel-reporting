@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Reporting\Utilities\NumericFormatter;
+use Atendwa\Reporting\Utilities\NumericFormatter;
 
 it('formats integers with thousands separator', function (): void {
     $formatter = new NumericFormatter;

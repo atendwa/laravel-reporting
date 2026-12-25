@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Jobs;
+namespace Atendwa\Reporting\Jobs;
 
+use Atendwa\Reporting\Consts\ReportSource;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Services\ReportExecutor;
+use Atendwa\Reporting\Support\Scalar;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Reporting\Consts\ReportSource;
-use Reporting\Models\Report;
-use Reporting\Services\ReportExecutor;
 use Throwable;
 
 final class GenerateReportJob implements ShouldQueue
@@ -36,7 +37,9 @@ final class GenerateReportJob implements ShouldQueue
         public readonly array $modifiers = [],
         public readonly ?int $userId = null,
         public readonly string $source = ReportSource::SOURCE_MANUAL,
-    ) {}
+    ) {
+        $this->onQueue(Scalar::text(config('reporting.queue')) ?: null);
+    }
 
     /**
      * @throws Throwable

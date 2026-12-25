@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Resources\ReportResource\RelationManagers;
+namespace Atendwa\Reporting\Filament\Resources\ReportResource\RelationManagers;
 
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Support\Scalar;
 use Filament\Actions\Action;
 use Filament\Actions\DetachAction;
 use Filament\Forms\Components\Select;
@@ -13,8 +15,6 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Reporting\Models\Report;
-use Reporting\Support\Scalar;
 use Spatie\Permission\Models\Role;
 
 final class RolesRelationManager extends RelationManager

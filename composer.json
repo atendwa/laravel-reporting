@@ -46,12 +46,15 @@
     },
     "autoload": {
         "psr-4": {
-            "Reporting\\": "src/"
-        }
+            "Atendwa\\Reporting\\": "src/"
+        },
+        "files": [
+            "src/legacy.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {
-            "Reporting\\Tests\\": "tests/",
+            "Atendwa\\Reporting\\Tests\\": "tests/",
             "Support\\": "tests/Support/"
         },
         "files": [
@@ -61,7 +64,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Reporting\\Providers\\ReportingServiceProvider"
+                "Atendwa\\Reporting\\Providers\\ReportingServiceProvider"
             ]
         }
     },

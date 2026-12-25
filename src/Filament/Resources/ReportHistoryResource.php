@@ -2,8 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Resources;
+namespace Atendwa\Reporting\Filament\Resources;
 
+use Atendwa\Reporting\Concerns\ResourceAccessGate;
+use Atendwa\Reporting\Consts\ReportSource;
+use Atendwa\Reporting\Consts\ReportStatus;
+use Atendwa\Reporting\Filament\Resources\ReportHistoryResource\Pages\ListReportHistories;
+use Atendwa\Reporting\Filament\Resources\ReportHistoryResource\Pages\ViewReportHistory;
+use Atendwa\Reporting\Jobs\GenerateReportJob;
+use Atendwa\Reporting\Models\ReportHistory;
+use Atendwa\Reporting\Support\Access;
+use Atendwa\Reporting\Support\Navigation;
+use Atendwa\Reporting\Support\Scalar;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\PageRegistration;
@@ -13,16 +23,6 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
-use Reporting\Concerns\ResourceAccessGate;
-use Reporting\Consts\ReportSource;
-use Reporting\Consts\ReportStatus;
-use Reporting\Filament\Resources\ReportHistoryResource\Pages\ListReportHistories;
-use Reporting\Filament\Resources\ReportHistoryResource\Pages\ViewReportHistory;
-use Reporting\Jobs\GenerateReportJob;
-use Reporting\Models\ReportHistory;
-use Reporting\Support\Access;
-use Reporting\Support\Navigation;
-use Reporting\Support\Scalar;
 use RuntimeException;
 
 final class ReportHistoryResource extends Resource

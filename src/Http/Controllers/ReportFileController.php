@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Http\Controllers;
+namespace Atendwa\Reporting\Http\Controllers;
 
+use Atendwa\Reporting\Models\ReportHistory;
+use Atendwa\Reporting\Support\Access;
+use Atendwa\Reporting\Support\Scalar;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
-use Reporting\Models\ReportHistory;
-use Reporting\Support\Access;
-use Reporting\Support\Scalar;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 

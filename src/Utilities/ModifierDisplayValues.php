@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Utilities;
+namespace Atendwa\Reporting\Utilities;
 
-use Reporting\Contracts\GeneratorInterface;
-use Reporting\Support\Scalar;
+use Atendwa\Reporting\Contracts\GeneratorInterface;
+use Atendwa\Reporting\Support\Scalar;
 
 final class ModifierDisplayValues
 {

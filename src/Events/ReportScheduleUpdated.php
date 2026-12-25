@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Events;
+namespace Atendwa\Reporting\Events;
 
 use Illuminate\Foundation\Events\Dispatchable;
 

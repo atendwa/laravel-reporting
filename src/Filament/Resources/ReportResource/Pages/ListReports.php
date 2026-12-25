@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Resources\ReportResource\Pages;
+namespace Atendwa\Reporting\Filament\Resources\ReportResource\Pages;
 
+use Atendwa\Reporting\Filament\Resources\ReportResource;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Support\Access;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
-use Reporting\Filament\Resources\ReportResource;
-use Reporting\Models\Report;
-use Reporting\Support\Access;
 use RuntimeException;
 
 final class ListReports extends ListRecords

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Notifications;
+namespace Atendwa\Reporting\Notifications;
 
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Models\ReportHistory;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Database\Eloquent\Model;
-use Reporting\Models\Report;
-use Reporting\Models\ReportHistory;
 
 final class ReportCompletedNotification
 {

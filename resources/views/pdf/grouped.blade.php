@@ -115,7 +115,7 @@
         @php
             $imgPath = config("reporting.logo_path");
             $imgSrc = $imgPath && is_file($imgPath) ? "data:image/" . pathinfo($imgPath, PATHINFO_EXTENSION) . ";base64," . base64_encode(file_get_contents($imgPath)) : null;
-            $formatter = new \Reporting\Utilities\NumericFormatter();
+            $formatter = new \Atendwa\Reporting\Utilities\NumericFormatter();
         @endphp
 
         <table class="header-row" style="margin-bottom: 14px">

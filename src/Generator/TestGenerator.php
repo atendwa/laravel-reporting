@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Generator;
+namespace Atendwa\Reporting\Generator;
 
+use Atendwa\Reporting\Contracts\GeneratorInterface;
 use Illuminate\Support\Collection;
-use Reporting\Contracts\GeneratorInterface;
 
 final class TestGenerator implements GeneratorInterface
 {

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Database\Factories;
+namespace Atendwa\Reporting\Database\Factories;
 
+use Atendwa\Reporting\Models\Report;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Reporting\Models\Report;
 
 /**
  * @extends Factory<Report>

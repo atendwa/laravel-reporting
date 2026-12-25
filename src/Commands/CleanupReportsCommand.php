@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Commands;
+namespace Atendwa\Reporting\Commands;
 
+use Atendwa\Reporting\Consts\Reporting;
+use Atendwa\Reporting\Models\ReportHistory;
+use Atendwa\Reporting\Support\Scalar;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 use function Laravel\Prompts\info;
 use function Laravel\Prompts\spin;
-use Reporting\Consts\Reporting;
-use Reporting\Models\ReportHistory;
-use Reporting\Support\Scalar;
 
 final class CleanupReportsCommand extends Command
 {

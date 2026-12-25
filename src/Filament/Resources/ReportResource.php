@@ -2,8 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Resources;
+namespace Atendwa\Reporting\Filament\Resources;
 
+use Atendwa\Reporting\Concerns\ResourceAccessGate;
+use Atendwa\Reporting\Filament\Resources\ReportResource\Actions\AttachRoleBulkAction;
+use Atendwa\Reporting\Filament\Resources\ReportResource\Actions\GenerateReportAction;
+use Atendwa\Reporting\Filament\Resources\ReportResource\Pages\EditReport;
+use Atendwa\Reporting\Filament\Resources\ReportResource\Pages\ListReports;
+use Atendwa\Reporting\Filament\Resources\ReportResource\Pages\ViewReport;
+use Atendwa\Reporting\Filament\Resources\ReportResource\RelationManagers\HistoriesRelationManager;
+use Atendwa\Reporting\Filament\Resources\ReportResource\RelationManagers\RolesRelationManager;
+use Atendwa\Reporting\Filament\Resources\ReportResource\RelationManagers\SchedulesRelationManager;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Services\GeneratorDiscovery;
+use Atendwa\Reporting\Support\Access;
+use Atendwa\Reporting\Support\Navigation;
+use Atendwa\Reporting\Support\Scalar;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
@@ -17,20 +31,6 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Reporting\Concerns\ResourceAccessGate;
-use Reporting\Filament\Resources\ReportResource\Actions\AttachRoleBulkAction;
-use Reporting\Filament\Resources\ReportResource\Actions\GenerateReportAction;
-use Reporting\Filament\Resources\ReportResource\Pages\EditReport;
-use Reporting\Filament\Resources\ReportResource\Pages\ListReports;
-use Reporting\Filament\Resources\ReportResource\Pages\ViewReport;
-use Reporting\Filament\Resources\ReportResource\RelationManagers\HistoriesRelationManager;
-use Reporting\Filament\Resources\ReportResource\RelationManagers\RolesRelationManager;
-use Reporting\Filament\Resources\ReportResource\RelationManagers\SchedulesRelationManager;
-use Reporting\Models\Report;
-use Reporting\Services\GeneratorDiscovery;
-use Reporting\Support\Access;
-use Reporting\Support\Navigation;
-use Reporting\Support\Scalar;
 use RuntimeException;
 
 final class ReportResource extends Resource

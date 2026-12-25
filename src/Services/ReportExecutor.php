@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Services;
+namespace Atendwa\Reporting\Services;
 
+use Atendwa\Reporting\Consts\ReportSource;
+use Atendwa\Reporting\Consts\ReportStatus;
+use Atendwa\Reporting\Contracts\GeneratorInterface;
+use Atendwa\Reporting\Events\ReportFailed;
+use Atendwa\Reporting\Events\ReportGenerated;
+use Atendwa\Reporting\Events\ReportGenerationStarted;
+use Atendwa\Reporting\Exceptions\InvalidModifiersException;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Models\ReportHistory;
 use Illuminate\Support\Facades\Log;
-use Reporting\Consts\ReportSource;
-use Reporting\Consts\ReportStatus;
-use Reporting\Contracts\GeneratorInterface;
-use Reporting\Events\ReportFailed;
-use Reporting\Events\ReportGenerated;
-use Reporting\Events\ReportGenerationStarted;
-use Reporting\Exceptions\InvalidModifiersException;
-use Reporting\Models\Report;
-use Reporting\Models\ReportHistory;
 use Throwable;
 
 final readonly class ReportExecutor

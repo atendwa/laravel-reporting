@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Services;
+namespace Atendwa\Reporting\Services;
 
+use Atendwa\Reporting\Contracts\GeneratorInterface;
+use Atendwa\Reporting\Contracts\PdfGeneratorContract;
+use Atendwa\Reporting\Models\Report;
+use Atendwa\Reporting\Support\Scalar;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Reporting\Contracts\GeneratorInterface;
-use Reporting\Contracts\PdfGeneratorContract;
-use Reporting\Models\Report;
-use Reporting\Support\Scalar;
 
 final readonly class FileGenerator
 {

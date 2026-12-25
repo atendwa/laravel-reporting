@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Utilities;
+namespace Atendwa\Reporting\Utilities;
 
-use Reporting\Support\Scalar;
+use Atendwa\Reporting\Support\Scalar;
 
 final readonly class NumericFormatter
 {

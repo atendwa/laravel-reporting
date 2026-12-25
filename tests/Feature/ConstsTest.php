@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Reporting\Consts\CacheKeys;
-use Reporting\Consts\CacheTtl;
-use Reporting\Consts\Reporting;
-use Reporting\Consts\ReportSource;
-use Reporting\Consts\ReportStatus;
+use Atendwa\Reporting\Consts\CacheKeys;
+use Atendwa\Reporting\Consts\CacheTtl;
+use Atendwa\Reporting\Consts\Reporting;
+use Atendwa\Reporting\Consts\ReportSource;
+use Atendwa\Reporting\Consts\ReportStatus;
 
 it('has correct feature name', function (): void {
     expect(Reporting::NAME)->toBe('reporting');

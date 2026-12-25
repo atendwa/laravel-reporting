@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Database;
+namespace Atendwa\Reporting\Database;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Migrations\Migration;

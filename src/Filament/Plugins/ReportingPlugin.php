@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Filament\Plugins;
+namespace Atendwa\Reporting\Filament\Plugins;
 
+use Atendwa\Reporting\Filament\Resources\ReportHistoryResource;
+use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource;
+use Atendwa\Reporting\Filament\Resources\ReportResource;
 use Filament\Contracts\Plugin;
 use Filament\FilamentManager;
 use Filament\Panel;
-use Reporting\Filament\Resources\ReportHistoryResource;
-use Reporting\Filament\Resources\ReportingScheduleResource;
-use Reporting\Filament\Resources\ReportResource;
 
 final class ReportingPlugin implements Plugin
 {
@@ -26,7 +26,7 @@ final class ReportingPlugin implements Plugin
     public function register(Panel $panel): void
     {
         $panel
-            ->discoverClusters(__DIR__ . '/../Clusters', 'Reporting\\Filament\\Clusters')
+            ->discoverClusters(__DIR__ . '/../Clusters', 'Atendwa\\Reporting\\Filament\\Clusters')
             ->resources([
                 ReportingScheduleResource::class,
                 ReportHistoryResource::class,

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Reporting\Listeners;
+namespace Atendwa\Reporting\Listeners;
 
-use Reporting\Events\ReportFailed;
-use Reporting\Notifications\ReportFailedNotification;
+use Atendwa\Reporting\Events\ReportFailed;
+use Atendwa\Reporting\Notifications\ReportFailedNotification;
 
 final class SendReportFailedNotification
 {
