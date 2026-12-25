@@ -2,6 +2,10 @@
 
 All notable changes to `atendwa/laravel-reporting` will be documented here.
 
+## v0.1.17 (2026-12-25)
+
+- Works with Filament 5.12.0 again, so an application can take the access fix in 0.1.16 without updating Filament.
+
 ## v0.1.16 (2026-12-25)
 
 - **Security:** the preview and download links of a run (`/reporting/preview/{id}`, `/reporting/download/{id}/...`) were open
