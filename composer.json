@@ -33,7 +33,6 @@
         "laravel/pint": "^1.32.3",
         "mpdf/mpdf": "^8.3.2",
         "nunomaduro/phpinsights": "^2.15.1",
-        "openspout/openspout": "^4.33.1",
         "orchestra/testbench": "^11.0",
         "pestphp/pest": "^5.3",
         "pestphp/pest-plugin-laravel": "^5.0",
@@ -75,9 +74,12 @@
             "pestphp/pest-plugin": true,
             "dealerdirect/phpcodesniffer-composer-installer": true
         },
-        "audit": {
-            "ignore": {
-                "PKSA-fzw3-cjhk-3239": "Fixed in openspout 4.33.1, which require-dev asks for. Remove once the advisory lists 4.33.1 as patched."
+        "policy": {
+            "cooldown": {
+                "period": "48 hours",
+                "ignore": [
+                    "atendwa/*"
+                ]
             }
         }
     },
