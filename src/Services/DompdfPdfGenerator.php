@@ -19,13 +19,6 @@ use Mpdf\Output\Destination;
 use RuntimeException;
 use setasign\Fpdi\PdfParser\PdfParserException;
 
-/**
- * Chunked DomPDF rendering with FPDI merge.
- *
- * Splits data into manageable chunks, renders each as a separate PDF
- * via DomPDF, then merges all pages into a single file using mPDF's
- * built-in FPDI support.
- */
 final class DompdfPdfGenerator implements PdfGeneratorContract
 {
     /**

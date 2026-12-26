@@ -24,8 +24,6 @@ final readonly class ReportExecutor
     ) {}
 
     /**
-     * Execute a report generation cycle.
-     *
      * @param  array<string, mixed>  $modifiers
      *
      * @throws Throwable
@@ -70,8 +68,6 @@ final readonly class ReportExecutor
     }
 
     /**
-     * Create the initial history record with pending status.
-     *
      * @param  array<string, mixed>  $modifiers
      */
     private function createHistory(
@@ -92,8 +88,6 @@ final readonly class ReportExecutor
     }
 
     /**
-     * Validate modifiers against the generator's rules.
-     *
      * @param  array<string, mixed>  $modifiers
      *
      * @throws InvalidModifiersException
@@ -116,8 +110,6 @@ final readonly class ReportExecutor
     }
 
     /**
-     * Mark history as completed with file details and metrics.
-     *
      * @param  array{csv_path: ?string, pdf_path: ?string, file_size: int, row_count: int}  $files
      */
     private function markAsCompleted(
@@ -144,9 +136,6 @@ final readonly class ReportExecutor
         ]);
     }
 
-    /**
-     * Calculate execution time in milliseconds from hrtime.
-     */
     private function calculateExecutionTime(int $startNano): int
     {
         return (int) ((hrtime(as_number: true) - $startNano) / 1_000_000);

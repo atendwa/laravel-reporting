@@ -9,15 +9,15 @@ concurrency:
   group: quality-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  COMPOSER_AUTH: ${{ secrets.PACKAGES_TOKEN && format('{{"github-oauth":{{"github.com":"{0}"}}}}', secrets.PACKAGES_TOKEN) || '' }}
+permissions:
+  contents: read
 
 jobs:
   quality:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
@@ -39,5 +39,7 @@ jobs:
           --min-complexity=${{ vars.INSIGHTS_MIN_COMPLEXITY || 90 }}
           --min-architecture=${{ vars.INSIGHTS_MIN_ARCHITECTURE || 90 }}
           --min-style=${{ vars.INSIGHTS_MIN_STYLE || 90 }}
+      - name: Sloppy
+        run: vendor/bin/sloppy ci --fail-on=high
       - name: PHPStan
         run: vendor/bin/phpstan analyse --memory-limit=2G --no-progress

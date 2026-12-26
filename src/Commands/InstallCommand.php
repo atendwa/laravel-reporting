@@ -95,14 +95,14 @@ final class InstallCommand extends Command
         }
 
         $contents = preg_replace(
-            "/'cluster' => [^,]+,/",
+            "/'cluster' => (env\([^)]*\)|[^,]+),/",
             "'cluster' => " . $this->exportValue($cluster) . ',',
             $contents,
             limit: 1,
         ) ?? $contents;
 
         $contents = preg_replace(
-            "/'group' => [^,]+,/",
+            "/'group' => (env\([^)]*\)|[^,]+),/",
             "'group' => " . $this->exportValue($group) . ',',
             $contents,
             limit: 1,

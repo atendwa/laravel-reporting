@@ -7,13 +7,13 @@ needs: [one-run]
 
 ```list
 of: schedule
-ReportingServiceProvider.php, line 164: The reports with a schedule, read from the database. Each queues one run.
+ReportingServiceProvider.php, line 162: The reports with a schedule, read from the database. Each queues one run.
 CleanupReportsCommand: Deletes runs older than cleanup_days, and their files. The figures of a run are gone too.
 ```
 
 Reports are added to the schedule from the database, and only when a command that starts with `schedule:` runs. Loading them always would mean a query in each web request.
 
-The list is kept for five minutes. Changing a report clears it, **changing the time of a schedule does not**. So a new time can take five minutes to count.
+The list is kept for five minutes. Saving a report or a schedule clears it, so a new time counts at once. A change with a query does not clear it.
 
 ## Commands
 

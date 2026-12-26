@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Atendwa\Reporting\Filament\Resources;
 
-use Atendwa\Reporting\Concerns\ResourceAccessGate;
 use Atendwa\Reporting\Consts\ReportSource;
 use Atendwa\Reporting\Consts\ReportStatus;
+use Atendwa\Reporting\Filament\Concerns\HasReportingNavigation;
 use Atendwa\Reporting\Filament\Resources\ReportHistoryResource\Pages\ListReportHistories;
 use Atendwa\Reporting\Filament\Resources\ReportHistoryResource\Pages\ViewReportHistory;
 use Atendwa\Reporting\Jobs\GenerateReportJob;
 use Atendwa\Reporting\Models\ReportHistory;
 use Atendwa\Reporting\Support\Access;
-use Atendwa\Reporting\Support\Navigation;
 use Atendwa\Reporting\Support\Scalar;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -27,7 +26,7 @@ use RuntimeException;
 
 final class ReportHistoryResource extends Resource
 {
-    use ResourceAccessGate;
+    use HasReportingNavigation;
 
     protected static bool $isScopedToTenant = false;
 
@@ -44,16 +43,6 @@ final class ReportHistoryResource extends Resource
     public static function isScopedToTenant(): bool
     {
         return false;
-    }
-
-    public static function getCluster(): string
-    {
-        return Navigation::cluster();
-    }
-
-    public static function getNavigationGroup(): ?string
-    {
-        return Navigation::group();
     }
 
     public static function table(Table $table): Table
@@ -144,6 +133,11 @@ final class ReportHistoryResource extends Resource
     public static function canAccess(): bool
     {
         return Access::allows('viewAny', ReportHistory::class);
+    }
+
+    protected static function placementKey(): string
+    {
+        return 'histories';
     }
 
     private static function previewPdfAction(): Action

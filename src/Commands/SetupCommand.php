@@ -86,9 +86,6 @@ final class SetupCommand extends Command
     }
 
     /**
-     * Without Filament Shield, the permissions the policies check are created through spatie/laravel-permission and given
-     * to the super admin role.
-     *
      * @param  list<class-string>  $resources
      */
     private function createPermissionsDirectly(array $resources): void
@@ -202,7 +199,7 @@ final class SetupCommand extends Command
                 'is_heavy' => $generator->isHeavy(),
                 'name' => $generator->getName(),
                 'is_active' => true,
-                'group' => null,
+                'group' => $generator->getGroup(),
                 'group_rows_by' => $groupingConfig['group_rows_by'] ?? null,
                 'group_columns_by' => $groupingConfig['group_columns_by'] ?? null,
                 'group_value_column' => $groupingConfig['group_value_column'] ?? null,

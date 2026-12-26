@@ -28,13 +28,6 @@ it('creates an inactive report', function (): void {
     expect($report->is_active)->toBeFalse();
 });
 
-// it('has histories relationship', function (): void {
-//    $report = Report::factory()->create();
-//    ReportHistory::factory()->count(3)->for($report)->create();
-//
-//    expect($report->histories()->get())->toHaveCount(3);
-// });
-
 it('has schedules relationship via pivot', function (): void {
     $report = Report::factory()->create();
     $schedule = ReportingSchedule::factory()->create();

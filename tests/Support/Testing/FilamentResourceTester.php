@@ -12,10 +12,6 @@ use PHPUnit\Framework\Assert as PHPUnit;
 use PHPUnit\Framework\ExpectationFailedException;
 use RuntimeException;
 
-/**
- * Generic smoke tests for a Filament resource: exercises whichever of the index/create/edit/view
- * pages the resource actually registers, using its factory to seed and locate records.
- */
 final readonly class FilamentResourceTester
 {
     /**

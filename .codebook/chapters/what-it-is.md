@@ -26,6 +26,7 @@ The generator is code, the report is data. A generator without a report is not s
 | Which classes are found | [GeneratorDiscovery](src/Services/GeneratorDiscovery.php#GeneratorDiscovery) |
 | Who may see what | [Access](src/Support/Access.php#Access) |
 | The screens | `src/Filament` |
+| Where they are in the menu | [ReportingPlugin](src/Filament/Plugins/ReportingPlugin.php#ReportingPlugin) |
 | What a new generator looks like | `stubs/` |
 
 ```list

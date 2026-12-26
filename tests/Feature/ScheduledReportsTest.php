@@ -32,7 +32,6 @@ it('does not query report schedules until a schedule command starts', function (
     ReportSchedule::factory()->create();
     DB::enableQueryLog();
 
-    // The package's console routes resolve the Schedule on every boot; resolve it afresh to replay that.
     app()->forgetInstance(Schedule::class);
     app(Schedule::class);
     startCommand('migrate');

@@ -56,9 +56,6 @@ final class GenerateReportJob implements ShouldQueue
         );
     }
 
-    /**
-     * Runs once, after the last try. A run somebody started tells that person in the panel; one nobody started is mailed.
-     */
     public function failed(?Throwable $throwable): void
     {
         $addresses = array_values(array_filter(array_map(mb_trim(...), explode(',', Scalar::text(config('reporting.failure_email'))))));

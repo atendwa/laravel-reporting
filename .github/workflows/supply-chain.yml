@@ -11,21 +11,21 @@ concurrency:
   group: supply-chain-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  COMPOSER_AUTH: ${{ secrets.PACKAGES_TOKEN && format('{{"github-oauth":{{"github.com":"{0}"}}}}', secrets.PACKAGES_TOKEN) || '' }}
+permissions:
+  contents: read
 
 jobs:
   composer-audit:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
           coverage: none
           tools: composer:v2
-          extensions: mbstring, intl, pdo_sqlite, sqlite3, openssl, ldap
+          extensions: mbstring, intl, pdo_sqlite, sqlite3, openssl
       - name: Install dependencies
         run: composer update --no-interaction --no-progress --prefer-dist
       - name: Audit Composer dependencies
@@ -35,8 +35,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         if: hashFiles('package.json') != ''
         with:
           node-version: 22

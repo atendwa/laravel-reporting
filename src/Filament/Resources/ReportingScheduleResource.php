@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Atendwa\Reporting\Filament\Resources;
 
-use Atendwa\Reporting\Concerns\ResourceAccessGate;
+use Atendwa\Reporting\Filament\Concerns\HasReportingNavigation;
 use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource\Pages\CreateReportingSchedule;
 use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource\Pages\EditReportingSchedule;
 use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource\Pages\ListReportingSchedules;
 use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource\Pages\ViewReportingSchedule;
 use Atendwa\Reporting\Models\ReportingSchedule;
 use Atendwa\Reporting\Support\Access;
-use Atendwa\Reporting\Support\Navigation;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -29,7 +28,7 @@ use Filament\Tables\Table;
 
 final class ReportingScheduleResource extends Resource
 {
-    use ResourceAccessGate;
+    use HasReportingNavigation;
 
     protected static bool $isScopedToTenant = false;
 
@@ -39,21 +38,9 @@ final class ReportingScheduleResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-    protected static bool $shouldRegisterNavigation = false;
-
     public static function isScopedToTenant(): bool
     {
         return false;
-    }
-
-    public static function getCluster(): string
-    {
-        return Navigation::cluster();
-    }
-
-    public static function getNavigationGroup(): ?string
-    {
-        return Navigation::group();
     }
 
     public static function form(Schema $schema): Schema
@@ -91,9 +78,7 @@ final class ReportingScheduleResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')
-
-                    ->sortable(),
+                TextColumn::make('name')->sortable(),
 
                 TextColumn::make('cron_expression')
                     ->label('Cron'),
@@ -136,5 +121,10 @@ final class ReportingScheduleResource extends Resource
     public static function canAccess(): bool
     {
         return Access::isAdministrator();
+    }
+
+    protected static function placementKey(): string
+    {
+        return 'schedules';
     }
 }
