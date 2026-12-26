@@ -58,3 +58,28 @@ it('keeps an older config valid', function (string $before): void {
     'without navigation' => [''],
     'with a default in env()' => ["    'navigation' => [\n        'cluster' => env('X', stdClass::class),\n        'group' => env('Y', 'Old'),\n    ],\n"],
 ]);
+
+it('adds the place to a config however its array is written', function (string $config): void {
+    File::put(config_path('reporting.php'), $config);
+
+    install(OfficeCluster::class, 'Finance');
+
+    expect(installed('navigation'))->toBe(['cluster' => OfficeCluster::class, 'group' => 'Finance'])
+        ->and(installed('disk'))->toBe('private');
+})->with([
+    'array()' => ["<?php\n\nreturn array(\n    'disk' => 'private',\n);\n"],
+    'no comma after the last setting' => ["<?php\n\nreturn ['disk' => 'private'];"],
+]);
+
+it('leaves a config alone that it cannot add to', function (): void {
+    File::put(config_path('reporting.php'), $config = "<?php\n\nreturn require 'shared.php';\n");
+
+    $this->artisan('reporting:install')
+        ->expectsConfirmation('Nest Reporting resources under one of your own Filament clusters?')
+        ->expectsQuestion('Navigation group label for the Reporting resources (leave blank to skip)', 'Finance')
+        ->expectsOutputToContain('Add the navigation settings by hand')
+        ->assertFailed()
+        ->run();
+
+    expect(File::get(config_path('reporting.php')))->toBe($config);
+});

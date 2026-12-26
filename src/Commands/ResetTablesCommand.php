@@ -49,6 +49,10 @@ final class ResetTablesCommand extends Command
             when($result['success'], fn () => info('✓ Truncated: ' . $result['table']));
         });
 
+        if (collect($results)->contains('success', false)) {
+            return self::FAILURE;
+        }
+
         info(Reporting::DISPLAY_NAME . ' tables have been reset.');
 
         return self::SUCCESS;

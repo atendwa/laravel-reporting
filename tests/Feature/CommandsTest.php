@@ -9,9 +9,12 @@ use Atendwa\Reporting\Jobs\GenerateReportJob;
 use Atendwa\Reporting\Models\Report;
 use Atendwa\Reporting\Models\ReportHistory;
 use Atendwa\Reporting\Models\ReportingSchedule;
+use Atendwa\Reporting\Tests\TestCase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -53,15 +56,17 @@ it('scaffolds generators PHP can load', function (string $name, array $options):
 it('prunes runs older than the configured days, with their files', function (): void {
     Storage::fake('local');
     Storage::disk('local')->put('reports/old.csv', 'old');
+    Storage::disk('local')->put('reports/old.pdf', 'old');
+    Storage::disk('local')->put('reports/recent.pdf', 'recent');
     config(['reporting.cleanup_days' => 10]);
-    $old = ReportHistory::factory()->createOne(['csv_file_path' => 'reports/old.csv', 'pdf_file_path' => null, 'created_at' => now()->subDays(11)]);
+    $old = ReportHistory::factory()->createOne(['csv_file_path' => 'reports/old.csv', 'pdf_file_path' => 'reports/old.pdf', 'created_at' => now()->subDays(11)]);
     $recent = ReportHistory::factory()->createOne(['created_at' => now()->subDays(9)]);
 
     $this->artisan('reporting:prune')->assertSuccessful();
 
     expect(ReportHistory::query()->pluck('id')->all())->toBe([$recent->id])
         ->and($old->fresh())->toBeNull();
-    Storage::disk('local')->assertMissing('reports/old.csv');
+    Storage::disk('local')->assertMissing(['reports/old.csv', 'reports/old.pdf'])->assertExists('reports/recent.pdf');
 
     $this->artisan('reporting:prune', ['--days' => 8])->assertSuccessful();
 
@@ -111,6 +116,47 @@ it('empties the reporting tables only once confirmed', function (): void {
     $this->artisan('reporting:plugin:reset', ['--force' => true])->assertSuccessful();
     expect(Report::query()->count())->toBe(0);
 });
+
+it('says which table could not be emptied, and fails', function (): void {
+    Report::factory()->createOne();
+    Schema::drop((new ReportHistory)->getTable());
+
+    $this->artisan('reporting:plugin:reset', ['--force' => true])
+        ->expectsOutputToContain('Failed: ' . (new ReportHistory)->getTable())
+        ->doesntExpectOutputToContain('tables have been reset')
+        ->assertFailed();
+
+    expect(Report::query()->count())->toBe(0);
+});
+
+/**
+ * @return Collection<(int|string), mixed>
+ */
+function fakeShield(): Collection
+{
+    $calls = collect();
+    $shield = Artisan::command('shield:generate {--resource=} {--panel=} {--ignore-existing-policies}', function () use ($calls): void {
+        $calls->push([$this->option('resource'), $this->option('panel'), $this->option('ignore-existing-policies')]);
+    });
+    Artisan::registerCommand($shield);
+
+    return $calls;
+}
+
+it('leaves the permissions to Filament Shield when it is installed', function (array $options, string $panel): void {
+    $calls = fakeShield();
+
+    $this->artisan('reporting:setup', $options)->assertSuccessful();
+
+    expect($calls->all())->toBe([
+        ['ReportResource', $panel, true],
+        ['ReportHistoryResource', $panel, true],
+        ['ReportingScheduleResource', $panel, true],
+    ])->and(Permission::query()->count())->toBe(0);
+})->with([
+    'the chosen panel' => [['--panel' => 'office'], 'office'],
+    'the default panel' => [[], TestCase::PANEL_ID],
+]);
 
 it('registers a generator written after the list of generators was cached', function (): void {
     config(['reporting.generator_paths' => []]);

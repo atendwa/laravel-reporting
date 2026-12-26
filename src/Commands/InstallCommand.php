@@ -7,6 +7,7 @@ namespace Atendwa\Reporting\Commands;
 use Atendwa\Reporting\Consts\Reporting;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\text;
@@ -113,19 +114,18 @@ final class InstallCommand extends Command
 
     private function appendNavigationBlock(string $contents, ?string $cluster, ?string $group): string
     {
-        $block = sprintf(
-            "\n    'navigation' => [\n        'cluster' => %s,\n        'group' => %s,\n    ],\n];\n",
-            $this->exportValue($cluster),
-            $this->exportValue($group),
-        );
-
-        $lastArrayClose = mb_strrpos($contents, '];');
-
-        if ($lastArrayClose === false) {
-            return $contents . $block;
+        if (preg_match('/^(.*\S)\s*([\])]\s*;\s*)$/s', $contents, $parts) !== 1) {
+            $this->fail('config/reporting.php does not end with an array. Add the navigation settings by hand.');
         }
 
-        return mb_substr($contents, 0, $lastArrayClose) . $block;
+        return sprintf(
+            "%s%s\n\n    'navigation' => [\n        'cluster' => %s,\n        'group' => %s,\n    ],\n%s",
+            $parts[1],
+            Str::endsWith($parts[1], [',', '[', '(']) ? '' : ',',
+            $this->exportValue($cluster),
+            $this->exportValue($group),
+            $parts[2],
+        );
     }
 
     private function exportValue(?string $value): string
