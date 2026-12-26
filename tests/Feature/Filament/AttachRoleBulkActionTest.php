@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Atendwa\Reporting\Database\Factories\ReportFactory;
 use Atendwa\Reporting\Filament\Resources\ReportResource\Pages\ListReports;
 use Atendwa\Reporting\Tests\TestCase;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
@@ -24,8 +25,9 @@ it('attaches a role to every selected report, keeping the roles they already hav
     $reports->firstOrFail()->roles()->attach($kept);
 
     Livewire::test(ListReports::class)
-        ->callTableBulkAction('attach_role', $reports, ['role_id' => $accountant->id, 'can_access_all_tenants' => true])
-        ->assertHasNoTableBulkActionErrors();
+        ->selectTableRecords($reports)
+        ->callAction(TestAction::make('attach_role')->table()->bulk(), ['role_id' => $accountant->id, 'can_access_all_tenants' => true])
+        ->assertHasNoFormErrors();
 
     foreach ($reports as $report) {
         expect($report->refresh()->roles->pluck('name'))->toContain('Accountant');
@@ -49,5 +51,5 @@ it('shows the action to super admins only', function (): void {
     ReportFactory::new()->createOne()->roles()->attach($role);
     $this->actingAs($user);
 
-    Livewire::test(ListReports::class)->assertTableBulkActionHidden('attach_role');
+    Livewire::test(ListReports::class)->assertActionHidden(TestAction::make('attach_role')->table()->bulk());
 });
