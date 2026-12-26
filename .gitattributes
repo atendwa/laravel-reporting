@@ -16,3 +16,4 @@ CHANGELOG.md export-ignore
 /whisky.json export-ignore
 /.prettierrc export-ignore
 /.prettierignore export-ignore
+/.codebook export-ignore

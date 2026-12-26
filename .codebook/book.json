@@ -1,0 +1,15 @@
+{
+  "title": "Reporting documentation",
+  "slug": "laravel-reporting",
+  "mode": "documentation",
+  "summary": "How a class that returns rows becomes files, schedules and a history, and what to know before a change.",
+  "color": "rose",
+  "source": ["src", "config", "routes", "database", "resources", "stubs", "tests", "composer.json", "README.md"],
+  "exclude": ["src/Database/Factories/**"],
+  "reader_knows": ["laravel", "filament"],
+  "parts": [
+    { "title": "Start here", "chapters": ["what-it-is", "one-run"] },
+    { "title": "How it works", "chapters": ["generators", "who-may-see", "what-runs-by-itself", "the-files"] },
+    { "title": "Look after it", "chapters": ["traps", "releasing"] }
+  ]
+}

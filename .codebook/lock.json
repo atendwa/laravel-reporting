@@ -1,0 +1,48 @@
+{
+  "generators": {
+    "src/Services/GeneratorDiscovery.php#GeneratorDiscovery.scanDirectory": {
+      "hash": "160823d43a09a91b",
+      "code": "    /**\n     * Scan a directory for generator class files.\n     *\n     * @param  array<int, class-string<GeneratorInterface>>  $generators\n     *\n     * @throws FileNotFoundException\n     * @throws RuntimeException\n     */\n    private function scanDirectory(string $path, array &$generators): void\n    {\n        collect(File::files($path))\n            ->filter(fn ($file): bool => $file->getExtension() === 'php')\n            ->each(function ($file) use (&$generators): void {\n                $class = $this->resolveClassName($file->getPathname());\n\n                if ($class !== null && $this->isValidGenerator($class)) {\n                    $generators[] = $class;\n                }\n            });\n    }"
+    },
+    "src/Support/RowValue.php#RowValue.for": {
+      "hash": "42cebced94b34936",
+      "code": "    /**\n     * @param  array<string, mixed>  $row\n     */\n    public static function for(array $row, string $header): mixed\n    {\n        return $row[Str::snake($header)] ?? $row[Str::snake(Str::lower($header))] ?? $row[$header] ?? '';\n    }"
+    }
+  },
+  "one-run": {
+    "src/Services/ReportExecutor.php#ReportExecutor.execute": {
+      "hash": "af1d55da65f6ec7b",
+      "code": "    /**\n     * Execute a report generation cycle.\n     *\n     * @param  array<string, mixed>  $modifiers\n     *\n     * @throws Throwable\n     */\n    public function execute(\n        Report $report,\n        array $modifiers = [],\n        ?int $userId = null,\n        string $source = ReportSource::SOURCE_MANUAL,\n    ): ReportHistory {\n        $reportHistory = $this->createHistory($report, $modifiers, $userId, $source);\n\n        try {\n            $generator = $this->generatorDiscovery->resolve($report->generator_class);\n\n            $this->validateModifiers($generator, $modifiers);\n            $this->markAsProcessing($reportHistory);\n\n            event(new ReportGenerationStarted($report, $reportHistory));\n\n            $startTime = hrtime(as_number: true);\n            $data = $generator->generate($modifiers);\n\n            $executionTimeMs = $this->calculateExecutionTime($startTime);\n\n            $files = $this->fileGenerator->generate($generator, $data, $modifiers, $report);\n\n            $this->markAsCompleted($reportHistory, $files, $executionTimeMs);\n\n            event(new ReportGenerated($report, $reportHistory));\n\n            return $reportHistory;\n        } catch (Throwable $throwable) {\n            $this->markAsFailed($reportHistory, $throwable->getMessage());\n\n            event(new ReportFailed($report, $reportHistory, $throwable));\n\n            Log::error($throwable->getMessage(), ['exception' => $throwable]);\n\n            throw $throwable;\n        }\n    }"
+    }
+  },
+  "the-files": {
+    "src/Services/FileGenerator.php#FileGenerator.fullPath": {
+      "hash": "9ce06040cb08382e",
+      "code": "    private function fullPath(string $relativePath): string\n    {\n        return Storage::disk($this->disk())->path($relativePath);\n    }"
+    }
+  },
+  "traps": {
+    "src/legacy.php": {
+      "hash": "da0b2620cc3ce8fb",
+      "code": "<?php\n\ndeclare(strict_types=1);\n\nspl_autoload_register(static function (string $class): void {\n    if (! str_starts_with($class, 'Reporting\\\\')) {\n        return;\n    }\n\n    $renamed = 'Atendwa\\\\' . $class;\n\n    if (class_exists($renamed) || interface_exists($renamed) || trait_exists($renamed)) {\n        class_alias($renamed, $class);\n    }\n});"
+    },
+    "src/Utilities/CooldownChecker.php#CooldownChecker.findRecentHistory": {
+      "hash": "337b24bd5110688d",
+      "code": "    /**\n     * Find the most recent completed history within the cooldown window.\n     */\n    public function findRecentHistory(Report $report): ?ReportHistory\n    {\n        $cooldownMinutes = $this->getCooldownMinutes($report);\n\n        /** @var ReportHistory|null */\n        return $report->histories()\n            ->where('completed_at', '>=', now()->subMinutes($cooldownMinutes))\n            ->where('status', ReportStatus::STATUS_COMPLETED)\n            ->latest('completed_at')\n            ->first();\n    }"
+    }
+  },
+  "who-may-see": {
+    "src/Generator/Concerns/IsTenantAware.php#IsTenantAware.applyTenantScope": {
+      "hash": "6ad1fedaa267381c",
+      "code": "    /**\n     * Apply tenant scoping to a query builder.\n     *\n     * Call this inside generate() after ->withoutGlobalScopes() to manually\n     * enforce tenant boundaries without relying on the global TeamScope.\n     *\n     * Behaviour:\n     *   - `tenant_ids` is null or []  → no restriction (cross-tenant / all tenants).\n     *   - `tenant_ids` is [...]       → whereIn('team_id', $tenantIds).\n     *\n     * @template TModel of Model\n     *\n     * @param  Builder<TModel>  $builder\n     * @param  array<string, mixed>  $modifiers\n     *\n     * @return Builder<TModel>\n     */\n    public function applyTenantScope(Builder $builder, array $modifiers): Builder\n    {\n        $tenantIds = $modifiers['tenant_ids'] ?? null;\n\n        if (empty($tenantIds)) {\n            return $builder;\n        }\n\n        return $builder->whereIn($this->getTenantColumn(), $tenantIds);\n    }"
+    },
+    "src/Support/Access.php#Access.allows": {
+      "hash": "8571070fa7262c12",
+      "code": "    /**\n     * @param  class-string  $model\n     *\n     * @throws RuntimeException\n     */\n    public static function allows(string $ability, string $model): bool\n    {\n        return self::isAdministrator() || (auth()->check() && Gate::allows($ability, $model) && self::hasReports());\n    }"
+    },
+    "src/Support/Access.php#Access.allowsFiles": {
+      "hash": "c0294280b6cd1df1",
+      "code": "    /**\n     * Whether the signed-in user may open the files of a run: the person who started it, an administrator, or anyone\n     * who can see the run on the Histories page.\n     *\n     * @throws RuntimeException\n     */\n    public static function allowsFiles(ReportHistory $reportHistory): bool\n    {\n        $userId = auth()->id();\n\n        if ($userId !== null && (string) $reportHistory->triggered_by_user_id === (string) $userId) {\n            return true;\n        }\n\n        return self::isAdministrator() || (\n            Gate::allows('viewAny', ReportHistory::class)\n            && $reportHistory->report()->whereHas(\n                'roles',\n                fn (Builder $query) => $query->whereIn('roles.id', self::roleIds()),\n            )->exists()\n        );\n    }"
+    }
+  }
+}
