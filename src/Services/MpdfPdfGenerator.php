@@ -18,13 +18,6 @@ use Mpdf\Mpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 
-/**
- * mPDF incremental WriteHTML approach.
- *
- * Writes HTML to a single mPDF instance in chunks, avoiding loading
- * the entire dataset into one HTML document. No temp files or merge
- * step needed — single pass, bounded memory per chunk.
- */
 final class MpdfPdfGenerator implements PdfGeneratorContract
 {
     /**

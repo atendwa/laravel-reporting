@@ -25,6 +25,7 @@ use Orchestra\Testbench\TestCase as Orchestra;
 use RuntimeException;
 use Spatie\Permission\PermissionServiceProvider;
 use Support\Models\User;
+use Support\PlacedPanelProvider;
 use Support\TestPanelProvider;
 
 class TestCase extends Orchestra
@@ -40,8 +41,6 @@ class TestCase extends Orchestra
 
         $this->loadLaravelMigrations();
 
-        // spatie/laravel-permission ships its migration as an unpublished .stub, not an
-        // auto-discovered migration - run it directly rather than relying on vendor:publish.
         $permissions = require __DIR__ . '/../vendor/spatie/laravel-permission/database/migrations/create_permission_tables.php.stub';
         throw_unless(is_object($permissions) && method_exists($permissions, 'up'), RuntimeException::class, 'The permission migration did not load.');
         $permissions->up();
@@ -87,6 +86,7 @@ class TestCase extends Orchestra
             TablesServiceProvider::class,
             WidgetsServiceProvider::class,
             TestPanelProvider::class,
+            PlacedPanelProvider::class,
             FilamentServiceProvider::class,
             PermissionServiceProvider::class,
             DomPdfServiceProvider::class,

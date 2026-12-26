@@ -11,9 +11,6 @@ use Illuminate\Database\Eloquent\Model;
 
 final class ReportFailedNotification
 {
-    /**
-     * Send a report failed notification to the triggering user.
-     */
     public static function send(Report $report, ReportHistory $reportHistory): void
     {
         if ($reportHistory->triggered_by_user_id === null) {

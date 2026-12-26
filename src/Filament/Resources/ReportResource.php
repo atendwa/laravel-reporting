@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Atendwa\Reporting\Filament\Resources;
 
-use Atendwa\Reporting\Concerns\ResourceAccessGate;
+use Atendwa\Reporting\Filament\Concerns\HasReportingNavigation;
 use Atendwa\Reporting\Filament\Resources\ReportResource\Actions\AttachRoleBulkAction;
 use Atendwa\Reporting\Filament\Resources\ReportResource\Actions\GenerateReportAction;
 use Atendwa\Reporting\Filament\Resources\ReportResource\Pages\EditReport;
@@ -16,7 +16,6 @@ use Atendwa\Reporting\Filament\Resources\ReportResource\RelationManagers\Schedul
 use Atendwa\Reporting\Models\Report;
 use Atendwa\Reporting\Services\GeneratorDiscovery;
 use Atendwa\Reporting\Support\Access;
-use Atendwa\Reporting\Support\Navigation;
 use Atendwa\Reporting\Support\Scalar;
 use BackedEnum;
 use Filament\Actions\ViewAction;
@@ -35,7 +34,7 @@ use RuntimeException;
 
 final class ReportResource extends Resource
 {
-    use ResourceAccessGate;
+    use HasReportingNavigation;
 
     protected static bool $isScopedToTenant = false;
 
@@ -51,16 +50,6 @@ final class ReportResource extends Resource
     public static function isScopedToTenant(): bool
     {
         return false;
-    }
-
-    public static function getCluster(): string
-    {
-        return Navigation::cluster();
-    }
-
-    public static function getNavigationGroup(): ?string
-    {
-        return Navigation::group();
     }
 
     public static function form(Schema $schema): Schema
@@ -179,6 +168,11 @@ final class ReportResource extends Resource
     public static function canAccess(): bool
     {
         return Access::allows('viewAny', Report::class);
+    }
+
+    protected static function placementKey(): string
+    {
+        return 'reports';
     }
 
     private static function generatorField(): Select

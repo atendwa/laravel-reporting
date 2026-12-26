@@ -11,9 +11,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Support\Models\Team;
 
-/**
- * One row per team, so the rows of a run are the teams it could see.
- */
 final class TeamListGenerator implements GeneratorInterface, TenantAwareInterface
 {
     use IsTenantAware;

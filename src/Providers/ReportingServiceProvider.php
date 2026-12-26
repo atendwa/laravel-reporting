@@ -119,17 +119,15 @@ final class ReportingServiceProvider extends PackageServiceProvider
         Report::saved($clearCache);
         Report::deleted($clearCache);
 
+        ReportingSchedule::saved($clearCache);
+        ReportingSchedule::deleted($clearCache);
+
         ReportSchedule::saved($clearCache);
         ReportSchedule::deleted($clearCache);
 
         ReportHistory::observe(ReportHistoryObserver::class);
     }
 
-    /**
-     * Report schedules live in the database, so they are only loaded when a schedule command starts. Loading them
-     * whenever the Schedule resolved ran a query on every boot (web requests and tests included), since the package's
-     * own console routes resolve it.
-     */
     private function registerScheduledTasks(): void
     {
         Event::listen(CommandStarting::class, function (CommandStarting $event): void {

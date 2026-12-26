@@ -18,8 +18,6 @@ use RuntimeException;
 final class GeneratorDiscovery
 {
     /**
-     * Discover all generator classes implementing GeneratorInterface.
-     *
      * @return array<int, class-string<GeneratorInterface>>
      */
     public function discover(): array
@@ -32,8 +30,6 @@ final class GeneratorDiscovery
     }
 
     /**
-     * Get generator options for Filament select dropdowns.
-     *
      * @return array<string, string>
      */
     public function generatorOptions(): array
@@ -51,8 +47,6 @@ final class GeneratorDiscovery
     }
 
     /**
-     * Validate that a generator class exists and implements the interface.
-     *
      * @throws ReflectionException
      */
     public function isValidGenerator(string $class): bool
@@ -68,8 +62,6 @@ final class GeneratorDiscovery
     }
 
     /**
-     * Resolve a generator instance from class name.
-     *
      * @throws GeneratorNotFoundException
      * @throws ReflectionException
      */
@@ -84,17 +76,12 @@ final class GeneratorDiscovery
         return $generator instanceof GeneratorInterface ? $generator : throw GeneratorNotFoundException::forClass($class);
     }
 
-    /**
-     * Clear the cached generator discovery results.
-     */
     public function clearCache(): void
     {
         Cache::forget(CacheKeys::GENERATORS);
     }
 
     /**
-     * Scan configured paths for generator implementations.
-     *
      * @return array<int, class-string<GeneratorInterface>>
      *
      * @throws FileNotFoundException
@@ -116,8 +103,6 @@ final class GeneratorDiscovery
     }
 
     /**
-     * Scan a directory for generator class files.
-     *
      * @param  array<int, class-string<GeneratorInterface>>  $generators
      *
      * @throws FileNotFoundException
@@ -137,8 +122,6 @@ final class GeneratorDiscovery
     }
 
     /**
-     * Resolve the fully qualified class name from a file path.
-     *
      * @throws FileNotFoundException
      * @throws RuntimeException
      */

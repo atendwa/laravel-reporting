@@ -45,8 +45,6 @@ beforeEach(function (): void {
 });
 
 /**
- * Signs in someone with this role, in the default team and the teams named.
- *
  * @param  array<int, string>  $teams
  */
 function signInAs(string $role, array $teams = []): void

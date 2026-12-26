@@ -7,6 +7,7 @@ use Atendwa\Reporting\Consts\ReportStatus;
 use Atendwa\Reporting\Events\ReportFailed;
 use Atendwa\Reporting\Events\ReportGenerated;
 use Atendwa\Reporting\Events\ReportGenerationStarted;
+use Atendwa\Reporting\Exceptions\GeneratorNotFoundException;
 use Atendwa\Reporting\Generator\TestGenerator;
 use Atendwa\Reporting\Models\Report;
 use Atendwa\Reporting\Models\ReportHistory;
@@ -75,11 +76,7 @@ it('fires failure event on exception', function (): void {
 
     $reportExecutor = app(ReportExecutor::class);
 
-    try {
-        $reportExecutor->execute($report);
-    } catch (Throwable) {
-        // Expected
-    }
+    expect(fn (): ReportHistory => $reportExecutor->execute($report))->toThrow(GeneratorNotFoundException::class);
 
     Event::assertDispatched(ReportFailed::class);
 });
