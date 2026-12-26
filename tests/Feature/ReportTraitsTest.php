@@ -19,6 +19,7 @@ it('offers a team selector and scopes a query only when teams are picked', funct
     expect($generator->isTenantAware())->toBeTrue()
         ->and($modifier['name'])->toBe('tenant_ids')
         ->and($modifier['options'])->toBe([])
-        ->and($generator->applyTenantScope(Report::query(), [])->toSql())->not->toContain('team_id')
+        ->and($generator->applyTenantScope(Report::query(), ['tenant_ids' => null])->toSql())->not->toContain('team_id')
+        ->and($generator->applyTenantScope(Report::query(), ['tenant_ids' => []])->toSql())->toContain('0 = 1')
         ->and($generator->applyTenantScope(Report::query(), ['tenant_ids' => [3]])->toSql())->toContain('"team_id" in');
 });

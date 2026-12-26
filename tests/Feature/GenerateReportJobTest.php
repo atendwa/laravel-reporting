@@ -7,7 +7,10 @@ use Atendwa\Reporting\Jobs\GenerateReportJob;
 use Atendwa\Reporting\Models\Report;
 use Atendwa\Reporting\Models\ReportHistory;
 use Atendwa\Reporting\Models\ReportSchedule;
+use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Symfony\Component\Mailer\SentMessage;
 
 beforeEach(function (): void {
     ReportHistory::query()->delete();
@@ -61,3 +64,20 @@ it('runs a job that was queued under the old namespace', function (): void {
     expect($old)->not->toContain('Atendwa')
         ->and(unserialize($old))->toBeInstanceOf(GenerateReportJob::class);
 });
+
+it('mails the people named when a run nobody started fails for good', function (?string $addresses, ?int $userId, int $mails): void {
+    config(['reporting.failure_email' => $addresses, 'mail.default' => 'array']);
+
+    (new GenerateReportJob(Report::factory()->createOne(['name' => 'Weekly sales']), [], $userId))->failed(new RuntimeException('the database is gone'));
+
+    $transport = Mail::mailer('array')->getSymfonyTransport();
+    throw_unless($transport instanceof ArrayTransport, RuntimeException::class, 'Mail is not kept in memory.');
+    $sent = $transport->messages()->map(fn (mixed $mail): string => $mail instanceof SentMessage ? $mail->toString() : '');
+
+    expect($sent)->toHaveCount($mails)
+        ->and($sent->filter(fn (string $mail): bool => str_contains($mail, 'the database is gone') && str_contains($mail, 'Weekly sales')))->toHaveCount($mails);
+})->with([
+    'nobody named' => [null, null, 0],
+    'two people' => ['one@example.test, two@example.test', null, 1],
+    'started by a person, who is told in the panel' => ['one@example.test', 5, 0],
+]);

@@ -94,7 +94,8 @@ trait IsTenantAware
      * enforce tenant boundaries without relying on the global TeamScope.
      *
      * Behaviour:
-     *   - `tenant_ids` is null or []  → no restriction (cross-tenant / all tenants).
+     *   - `tenant_ids` is null        → no restriction (cross-tenant / all tenants).
+     *   - `tenant_ids` is []          → no rows: the user has no team.
      *   - `tenant_ids` is [...]       → whereIn('team_id', $tenantIds).
      *
      * @template TModel of Model
@@ -108,11 +109,11 @@ trait IsTenantAware
     {
         $tenantIds = $modifiers['tenant_ids'] ?? null;
 
-        if (empty($tenantIds)) {
+        if ($tenantIds === null) {
             return $builder;
         }
 
-        return $builder->whereIn($this->getTenantColumn(), $tenantIds);
+        return $builder->whereIn($this->getTenantColumn(), (array) $tenantIds);
     }
 
     /**
@@ -142,9 +143,10 @@ trait IsTenantAware
      */
     protected function scopeOptionsToUserTeams(Builder $builder): Builder
     {
-        $teamIds = $this->resolveUserTeamIds();
+        $teamIds = Access::teamIds();
 
-        if (empty($teamIds)) {
+        // A queue worker has no user; the run itself was limited when it was queued.
+        if ($teamIds === [] && (! auth()->check() || $this->currentUserCanAccessAllTenants())) {
             return $builder;
         }
 
@@ -187,38 +189,11 @@ trait IsTenantAware
      */
     private function currentUserCanAccessAllTenants(): bool
     {
-        if (auth()->user() === null) {
-            return false;
-        }
-
-        if (Access::isAdministrator()) {
-            return true;
-        }
-
         $report = Report::query()
             ->where('generator_class', static::class)
             ->first();
 
-        if ($report === null) {
-            return false;
-        }
-
-        $userRoleIds = Access::roleIds();
-
-        return $report->roles()
-            ->whereIn('roles.id', $userRoleIds)
-            ->wherePivot('can_access_all_tenants', true)
-            ->exists();
-    }
-
-    /**
-     * Get the IDs of the current user's accessible (non-default) teams.
-     *
-     * @return array<int>
-     */
-    private function resolveUserTeamIds(): array
-    {
-        return $this->resolveUserTeams()->pluck('id')->map(fn (mixed $id): int => Scalar::integer($id))->values()->all();
+        return $report === null ? Access::isAdministrator() : Access::allowsAllTeams($report);
     }
 
     /**

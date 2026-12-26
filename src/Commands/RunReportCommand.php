@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Atendwa\Reporting\Commands;
 
 use Atendwa\Reporting\Consts\Reporting;
+use Atendwa\Reporting\Consts\ReportSource;
 use Atendwa\Reporting\Jobs\GenerateReportJob;
 use Atendwa\Reporting\Models\Report;
 use Atendwa\Reporting\Support\Scalar;
@@ -19,7 +20,8 @@ final class RunReportCommand extends Command
         {report : The report ID}
         {--user= : User ID who triggered the report}
         {--force : Skip lock check}
-        {--modifiers= : JSON string of modifiers}';
+        {--scheduled : Record the run as scheduled}
+        {--modifiers= : JSON string of modifiers, instead of the ones saved on the report}';
 
     protected $description = 'Run a report generation job';
 
@@ -39,7 +41,7 @@ final class RunReportCommand extends Command
             return self::FAILURE;
         }
 
-        $modifiers = $this->parseModifiers();
+        $modifiers = $this->parseModifiers($report);
 
         if ($this->shouldCheckCooldown($report, $cooldownChecker)) {
             error('Report is currently on cooldown from a recent run.');
@@ -62,12 +64,12 @@ final class RunReportCommand extends Command
     /**
      * @return array<string, mixed>
      */
-    private function parseModifiers(): array
+    private function parseModifiers(Report $report): array
     {
         $raw = $this->option('modifiers');
 
         if (blank($raw)) {
-            return [];
+            return array_filter($report->parameters ?? [], fn (mixed $value): bool => $value !== null);
         }
 
         $decoded = json_decode(Scalar::text($raw), associative: true);
@@ -93,6 +95,11 @@ final class RunReportCommand extends Command
     {
         $userId = $this->option('user') ? (int) $this->option('user') : null;
 
-        GenerateReportJob::dispatch($report, $modifiers, $userId);
+        GenerateReportJob::dispatch(
+            $report,
+            $modifiers,
+            $userId,
+            $this->option('scheduled') ? ReportSource::SOURCE_SCHEDULED : ReportSource::SOURCE_MANUAL,
+        );
     }
 }
