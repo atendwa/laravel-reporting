@@ -1,7 +1,9 @@
 {
-  "title": "Reporting documentation",
+  "title": "Reporting",
   "slug": "laravel-reporting",
   "mode": "documentation",
+  "type": "package",
+  "public": true,
   "summary": "How a class that returns rows becomes files, schedules and a history, and what to know before a change.",
   "color": "rose",
   "source": ["src", "config", "routes", "database", "resources", "stubs", "tests", "composer.json", "README.md"],
