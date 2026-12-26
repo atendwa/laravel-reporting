@@ -50,7 +50,7 @@ it('constructs with correct properties', function (): void {
 it('goes on the configured queue, or the default one when none is set', function (?string $queue): void {
     config(['reporting.queue' => $queue]);
 
-    expect(new GenerateReportJob(Report::factory()->createOne())->queue)->toBe($queue);
+    expect((new GenerateReportJob(Report::factory()->createOne()))->queue)->toBe($queue);
 })->with(['reporting', null]);
 
 it('runs a job that was queued under the old namespace', function (): void {
