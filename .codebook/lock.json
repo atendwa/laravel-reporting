@@ -31,10 +31,16 @@
       "code": "    /**\n     * Find the most recent completed history within the cooldown window.\n     */\n    public function findRecentHistory(Report $report): ?ReportHistory\n    {\n        $cooldownMinutes = $this->getCooldownMinutes($report);\n\n        /** @var ReportHistory|null */\n        return $report->histories()\n            ->where('completed_at', '>=', now()->subMinutes($cooldownMinutes))\n            ->where('status', ReportStatus::STATUS_COMPLETED)\n            ->latest('completed_at')\n            ->first();\n    }"
     }
   },
+  "what-runs-by-itself": {
+    "src/Jobs/GenerateReportJob.php#GenerateReportJob.failed": {
+      "hash": "d878b3642fce9afd",
+      "code": "    /**\n     * Runs once, after the last try. A run somebody started tells that person in the panel; one nobody started is mailed.\n     */\n    public function failed(?Throwable $throwable): void\n    {\n        $addresses = array_values(array_filter(array_map(mb_trim(...), explode(',', Scalar::text(config('reporting.failure_email'))))));\n\n        if ($this->userId !== null || $addresses === []) {\n            return;\n        }\n\n        rescue(fn () => Mail::raw(\n            sprintf(\"The report \\\"%s\\\" failed at %s and will not be tried again until its next run.\\n\\n%s\", $this->report->name, now()->toDateTimeString(), $throwable?->getMessage()),\n            fn (Message $message): Message => $message->to($addresses)->subject(Scalar::text(config('app.name')) . ': the report \"' . $this->report->name . '\" failed'),\n        ));\n    }"
+    }
+  },
   "who-may-see": {
     "src/Generator/Concerns/IsTenantAware.php#IsTenantAware.applyTenantScope": {
-      "hash": "6ad1fedaa267381c",
-      "code": "    /**\n     * Apply tenant scoping to a query builder.\n     *\n     * Call this inside generate() after ->withoutGlobalScopes() to manually\n     * enforce tenant boundaries without relying on the global TeamScope.\n     *\n     * Behaviour:\n     *   - `tenant_ids` is null or []  → no restriction (cross-tenant / all tenants).\n     *   - `tenant_ids` is [...]       → whereIn('team_id', $tenantIds).\n     *\n     * @template TModel of Model\n     *\n     * @param  Builder<TModel>  $builder\n     * @param  array<string, mixed>  $modifiers\n     *\n     * @return Builder<TModel>\n     */\n    public function applyTenantScope(Builder $builder, array $modifiers): Builder\n    {\n        $tenantIds = $modifiers['tenant_ids'] ?? null;\n\n        if (empty($tenantIds)) {\n            return $builder;\n        }\n\n        return $builder->whereIn($this->getTenantColumn(), $tenantIds);\n    }"
+      "hash": "9d8c0e446152a8a5",
+      "code": "    /**\n     * Apply tenant scoping to a query builder.\n     *\n     * Call this inside generate() after ->withoutGlobalScopes() to manually\n     * enforce tenant boundaries without relying on the global TeamScope.\n     *\n     * Behaviour:\n     *   - `tenant_ids` is null        → no restriction (cross-tenant / all tenants).\n     *   - `tenant_ids` is []          → no rows: the user has no team.\n     *   - `tenant_ids` is [...]       → whereIn('team_id', $tenantIds).\n     *\n     * @template TModel of Model\n     *\n     * @param  Builder<TModel>  $builder\n     * @param  array<string, mixed>  $modifiers\n     *\n     * @return Builder<TModel>\n     */\n    public function applyTenantScope(Builder $builder, array $modifiers): Builder\n    {\n        $tenantIds = $modifiers['tenant_ids'] ?? null;\n\n        if ($tenantIds === null) {\n            return $builder;\n        }\n\n        return $builder->whereIn($this->getTenantColumn(), (array) $tenantIds);\n    }"
     },
     "src/Support/Access.php#Access.allows": {
       "hash": "8571070fa7262c12",
@@ -43,6 +49,10 @@
     "src/Support/Access.php#Access.allowsFiles": {
       "hash": "c0294280b6cd1df1",
       "code": "    /**\n     * Whether the signed-in user may open the files of a run: the person who started it, an administrator, or anyone\n     * who can see the run on the Histories page.\n     *\n     * @throws RuntimeException\n     */\n    public static function allowsFiles(ReportHistory $reportHistory): bool\n    {\n        $userId = auth()->id();\n\n        if ($userId !== null && (string) $reportHistory->triggered_by_user_id === (string) $userId) {\n            return true;\n        }\n\n        return self::isAdministrator() || (\n            Gate::allows('viewAny', ReportHistory::class)\n            && $reportHistory->report()->whereHas(\n                'roles',\n                fn (Builder $query) => $query->whereIn('roles.id', self::roleIds()),\n            )->exists()\n        );\n    }"
+    },
+    "src/Support/Access.php#Access.limitToTeams": {
+      "hash": "cf9c95868a39dad2",
+      "code": "    /**\n     * Settles `tenant_ids` before a run, because a queue worker has no user to ask. Someone who may see every team gets\n     * the teams chosen, or null for all. Anyone else gets their own teams, narrowed to those chosen; with no team that\n     * is an empty list, which finds nothing.\n     *\n     * @param  array<string, mixed>  $modifiers\n     *\n     * @return array<string, mixed>\n     */\n    public static function limitToTeams(Report $report, array $modifiers): array\n    {\n        $chosen = array_filter((array) ($modifiers['tenant_ids'] ?? []), fn (mixed $id): bool => is_int($id) || (is_string($id) && $id !== ''));\n\n        if (self::allowsAllTeams($report)) {\n            return ['tenant_ids' => $chosen === [] ? null : array_values($chosen)] + $modifiers;\n        }\n\n        $own = self::teamIds();\n\n        return ['tenant_ids' => $chosen === [] ? $own : array_values(array_intersect($own, $chosen))] + $modifiers;\n    }"
     }
   }
 }
