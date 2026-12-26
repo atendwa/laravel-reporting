@@ -49,7 +49,7 @@ it('schedules active reports when a schedule command starts, once', function ():
     startCommand('schedule:list');
 
     expect(scheduledReportCommands())->toHaveCount(1)
-        ->and(scheduledReportCommands()[0])->toContain("reporting:run {$active->report_id}")
+        ->and(scheduledReportCommands()[0])->toContain("reporting:run {$active->report_id} --scheduled")
         ->and(app(Schedule::class)->events())->not->toBeEmpty()
         ->and(Artisan::all())->toHaveKey('reporting:run');
 });

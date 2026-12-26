@@ -109,7 +109,8 @@ not check the report's allowed roles, so add `->visible(...)` or `->authorize(..
 
 ### Schedules and heavy reports
 
-Attach schedules to a report on its page. They run through `reporting:run`, so Laravel's scheduler must be running.
+Attach schedules to a report on its page. They run through `reporting:run`, so Laravel's scheduler must be running. A
+scheduled run uses the filters saved in the report's `parameters`. If it fails for good, `REPORTING_FAILURE_EMAIL` is told.
 
 A report marked heavy cannot be run again until its cooldown has passed.
 
@@ -117,6 +118,9 @@ A report marked heavy cannot be run again until its cooldown has passed.
 
 Add the `Atendwa\Reporting\Generator\Concerns\IsTenantAware` trait to limit a report to the user's teams. Set
 `reporting.team_model`; that model needs an `is_default` column and your user model a `teams()` relation.
+
+Someone who may not see all teams gets only their own, whatever they choose, and no rows without a team. In your own calls,
+`tenant_ids` is `null` for every team and `[]` for none. Teams you pass to `ReportDownloadAction::for()` are used as they are.
 
 ### Commands
 
@@ -147,6 +151,7 @@ Add the `Atendwa\Reporting\Generator\Concerns\IsTenantAware` trait to limit a re
 | `pdf_font.name`, `pdf_font.path` | `REPORTING_PDF_FONT_NAME`, `REPORTING_PDF_FONT_PATH` | mPDF's own | a TTF font; set both |
 | `cleanup_days` | | `90` | days of history `reporting:prune` keeps |
 | `queue` | `REPORTING_QUEUE` | the connection's default | queue for report jobs; a worker must listen to it |
+| `failure_email` | `REPORTING_FAILURE_EMAIL` | none | who is mailed when a run nobody started fails; commas between several |
 | `table_prefix` | | `r_` | in front of the table names; choose it before migrating |
 | `super_admin_role` | `REPORTING_SUPER_ADMIN_ROLE` | `super_admin` | role that sees every report |
 | `team_model` | `REPORTING_TEAM_MODEL` | none | for team-limited reports |

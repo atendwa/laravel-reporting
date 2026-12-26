@@ -20,7 +20,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Component;
 use Filament\Support\Exceptions\Cancel;
-use Illuminate\Database\Eloquent\Relations\Relation;
 use ReflectionException;
 
 final class GenerateReportAction extends Action
@@ -116,7 +115,7 @@ final class GenerateReportAction extends Action
         $generator = (new GeneratorDiscovery)->resolve($report->generator_class);
 
         if ($generator instanceof TenantAwareInterface) {
-            $data = $this->normalizeTenantModifiers($report, $data);
+            $data = Access::limitToTeams($report, $data);
         }
 
         GenerateReportJob::dispatch($report, $data, Scalar::integerOrNull(auth()->id()));
@@ -128,61 +127,5 @@ final class GenerateReportAction extends Action
             ->send();
 
         return null;
-    }
-
-    /**
-     * Resolve empty tenant_ids before dispatch so the queued job always
-     * receives an explicit list (or null for unrestricted access).
-     *
-     *  - User selected specific teams → keep as-is.
-     *  - User left blank + has cross-tenant access → null (no whereIn applied).
-     *  - User left blank + no cross-tenant access → user's own team IDs.
-     *
-     * @param  array<string, mixed>  $data
-     *
-     * @return array<string, mixed>
-     */
-    private function normalizeTenantModifiers(Report $report, array $data): array
-    {
-        $selectedTenantIds = $data['tenant_ids'] ?? null;
-
-        if (! empty($selectedTenantIds)) {
-            return $data;
-        }
-
-        if ($this->userCanAccessAllTenants($report)) {
-            $data['tenant_ids'] = null;
-        } else {
-            $user = auth()->user();
-            $teams = $user !== null && method_exists($user, 'teams') ? $user->teams() : null;
-
-            $data['tenant_ids'] = $teams instanceof Relation
-                ? $teams->where('is_default', false)->pluck($teams->getRelated()->getQualifiedKeyName())->toArray()
-                : [];
-        }
-
-        return $data;
-    }
-
-    /**
-     * Check whether the current user's role grants cross-tenant access
-     * (`can_access_all_tenants = true`) for the given report.
-     */
-    private function userCanAccessAllTenants(Report $report): bool
-    {
-        if (auth()->user() === null) {
-            return false;
-        }
-
-        if (Access::isAdministrator()) {
-            return true;
-        }
-
-        $userRoleIds = Access::roleIds();
-
-        return $report->roles()
-            ->whereIn('roles.id', $userRoleIds)
-            ->wherePivot('can_access_all_tenants', true)
-            ->exists();
     }
 }

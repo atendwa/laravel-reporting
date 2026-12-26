@@ -70,6 +70,55 @@ final class Access
             : [];
     }
 
+    /**
+     * Whether the signed-in user may see every team in this report.
+     */
+    public static function allowsAllTeams(Report $report): bool
+    {
+        return self::isAdministrator() || $report->roles()
+            ->whereIn('roles.id', self::roleIds())
+            ->wherePivot('can_access_all_tenants', true)
+            ->exists();
+    }
+
+    /**
+     * The signed-in user's teams, without the default one that everybody is in.
+     *
+     * @return array<int, int|string>
+     */
+    public static function teamIds(): array
+    {
+        $user = auth()->user();
+        $teams = $user !== null && method_exists($user, 'teams') ? $user->teams() : null;
+
+        return $teams instanceof Relation
+            ? $teams->where('is_default', false)->pluck($teams->getRelated()->getQualifiedKeyName())
+                ->filter(fn (mixed $id): bool => is_int($id) || is_string($id))->values()->all()
+            : [];
+    }
+
+    /**
+     * Settles `tenant_ids` before a run, because a queue worker has no user to ask. Someone who may see every team gets
+     * the teams chosen, or null for all. Anyone else gets their own teams, narrowed to those chosen; with no team that
+     * is an empty list, which finds nothing.
+     *
+     * @param  array<string, mixed>  $modifiers
+     *
+     * @return array<string, mixed>
+     */
+    public static function limitToTeams(Report $report, array $modifiers): array
+    {
+        $chosen = array_filter((array) ($modifiers['tenant_ids'] ?? []), fn (mixed $id): bool => is_int($id) || (is_string($id) && $id !== ''));
+
+        if (self::allowsAllTeams($report)) {
+            return ['tenant_ids' => $chosen === [] ? null : array_values($chosen)] + $modifiers;
+        }
+
+        $own = self::teamIds();
+
+        return ['tenant_ids' => $chosen === [] ? $own : array_values(array_intersect($own, $chosen))] + $modifiers;
+    }
+
     public static function hasReports(): bool
     {
         $roles = self::roleIds();

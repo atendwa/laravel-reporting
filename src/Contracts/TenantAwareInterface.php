@@ -34,7 +34,7 @@ interface TenantAwareInterface
      * Apply tenant scoping to an Eloquent query builder.
      *
      * - When `$modifiers['tenant_ids']` is null  → no restriction (cross-tenant access).
-     * - When `$modifiers['tenant_ids']` is []    → no restriction (treat as unset).
+     * - When `$modifiers['tenant_ids']` is []    → no rows (the user has no team).
      * - When `$modifiers['tenant_ids']` is [...] → whereIn('team_id', $tenantIds).
      *
      * Call this inside generate() immediately after ->withoutGlobalScopes() to

@@ -162,7 +162,7 @@ final class ReportingServiceProvider extends PackageServiceProvider
 
         collect($scheduled)->each(function (array $item) use ($schedule): void {
             $schedule
-                ->command(Reporting::NAME . ':run', [(string) $item['report_id']])
+                ->command(Reporting::NAME . ':run', [(string) $item['report_id'], '--scheduled'])
                 ->timezone($item['timezone'])
                 ->name($item['name'])
                 ->withoutOverlapping()
