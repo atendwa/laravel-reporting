@@ -13,65 +13,14 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 use RuntimeException;
 
-/**
- * Provides tenant-scoping behaviour for report generators.
- *
- * Usage in a generator:
- *
- *   final class MyReportGenerator implements GeneratorInterface, TenantAwareInterface
- *   {
- *       use IsTenantAware;
- *
- *       public function getModifiers(): array
- *       {
- *           return [
- *               $this->buildTenantModifier(),   // ← prepend tenant selector
- *               // ... other modifiers
- *           ];
- *       }
- *
- *       public function generate(array $modifiers): Collection
- *       {
- *           $query = MyModel::query()
- *               ->withoutGlobalScopes()
- *               ->where('is_cancelled', false);
- *
- *           $this->applyTenantScope($query, $modifiers);   // ← apply team_id filter
- *
- *           // Scope other modifiers to user's teams too:
- *           $options = $this->scopeOptionsToUserTeams(
- *               SomeRelatedModel::query()->withoutGlobalScopes()
- *           )->pluck('name', 'id')->toArray();
- *
- *           return $query->get()->map(...);
- *       }
- *   }
- *
- * The column used for filtering defaults to 'team_id'. Override getTenantColumn()
- * if your model uses a different column name.
- */
 trait IsTenantAware
 {
-    /**
-     * Signals to the reporting system that this generator is tenant-aware.
-     */
     public function isTenantAware(): bool
     {
         return true;
     }
 
     /**
-     * Build the modifier definition for the tenant multiselect form field.
-     *
-     * Include the result in your getModifiers() array — typically as the first
-     * element so the tenant selector appears at the top of the form:
-     *
-     *   return [$this->buildTenantModifier(), ...otherModifiers];
-     *
-     * Options are automatically scoped to the current user's teams, unless the
-     * user's role has `can_access_all_tenants = true` for this report, in which
-     * case all teams are offered.
-     *
      * @return array<string, mixed>
      */
     public function buildTenantModifier(): array
@@ -88,16 +37,6 @@ trait IsTenantAware
     }
 
     /**
-     * Apply tenant scoping to a query builder.
-     *
-     * Call this inside generate() after ->withoutGlobalScopes() to manually
-     * enforce tenant boundaries without relying on the global TeamScope.
-     *
-     * Behaviour:
-     *   - `tenant_ids` is null        → no restriction (cross-tenant / all tenants).
-     *   - `tenant_ids` is []          → no rows: the user has no team.
-     *   - `tenant_ids` is [...]       → whereIn('team_id', $tenantIds).
-     *
      * @template TModel of Model
      *
      * @param  Builder<TModel>  $builder
@@ -116,25 +55,12 @@ trait IsTenantAware
         return $builder->whereIn($this->getTenantColumn(), (array) $tenantIds);
     }
 
-    /**
-     * The database column that identifies the owning team / tenant.
-     * Override in your generator if the column name differs.
-     */
     protected function getTenantColumn(): string
     {
         return 'team_id';
     }
 
     /**
-     * Scope an options query to the current user's teams.
-     *
-     * Use this in getModifiers() when building option lists for select fields
-     * so that users only see records belonging to their accessible teams:
-     *
-     *   'options' => $this->scopeOptionsToUserTeams(
-     *       Outlet::query()->withoutGlobalScopes()
-     *   )->pluck('name', 'id')->toArray(),
-     *
      * @template TModel of Model
      *
      * @param  Builder<TModel>  $builder
@@ -145,7 +71,6 @@ trait IsTenantAware
     {
         $teamIds = Access::teamIds();
 
-        // A queue worker has no user; the run itself was limited when it was queued.
         if ($teamIds === [] && (! auth()->check() || $this->currentUserCanAccessAllTenants())) {
             return $builder;
         }
@@ -154,11 +79,6 @@ trait IsTenantAware
     }
 
     /**
-     * Build the options array for the tenant multiselect field.
-     *
-     * If the user's role grants `can_access_all_tenants` for this report,
-     * all non-default teams are offered. Otherwise, only the user's own teams.
-     *
      * @return array<int|string, string>
      */
     private function buildTenantOptions(): array
@@ -181,12 +101,6 @@ trait IsTenantAware
             ->all();
     }
 
-    /**
-     * Determine whether the current user's role grants cross-tenant access
-     * (`can_access_all_tenants = true`) for this specific report.
-     *
-     * Super admins always have unrestricted access.
-     */
     private function currentUserCanAccessAllTenants(): bool
     {
         $report = Report::query()
@@ -197,8 +111,6 @@ trait IsTenantAware
     }
 
     /**
-     * Get the current user's accessible (non-default) teams as a Collection.
-     *
      * @return Collection<int, Model>
      */
     private function resolveUserTeams(): Collection

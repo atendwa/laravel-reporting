@@ -8,12 +8,6 @@ use Atendwa\Reporting\Support\Scalar;
 
 final readonly class NumericFormatter
 {
-    /**
-     * Format a value for PDF display.
-     *
-     * Integers get thousands separators, floats get 2 decimal places,
-     * non-numeric values pass through unchanged.
-     */
     public function format(mixed $value): string
     {
         if (! $this->isNumeric($value)) {

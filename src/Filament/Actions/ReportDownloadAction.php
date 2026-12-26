@@ -23,32 +23,9 @@ use ReflectionException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
-/**
- * Factory that produces a Filament Action for synchronous (in-browser) report download.
- *
- * Usage:
- *   ReportDownloadAction::for(MonthlySalesGenerator::class)
- *       ->label('Download Sales Report')
- *       ->color('primary')
- *
- * The returned Action resolves the report by generator_class, builds a modifier form (if any),
- * optionally presents a format selector (PDF / CSV), runs the generator synchronously,
- * and streams the resulting file directly to the browser — no queue, no job.
- */
 final class ReportDownloadAction
 {
     /**
-     * Create a pre-configured Filament Action that downloads the report in-browser.
-     *
-     * Pre-set modifiers are injected directly and their form fields are hidden from the modal.
-     * If all required modifiers are pre-set and no format choice is needed, the modal is skipped
-     * and the report runs immediately on click.
-     *
-     * Usage with pre-set modifiers (e.g. on a department dashboard):
-     *   ReportDownloadAction::for(DepartmentStaffTopUpGenerator::class, [
-     *       'department' => auth()->user()->department_short_name,
-     *   ])
-     *
      * @param  class-string  $generatorClass  The fully-qualified generator class name.
      * @param  array<string, mixed>  $presetModifiers  Modifier values to inject without showing form fields.
      */
@@ -64,9 +41,6 @@ final class ReportDownloadAction
     }
 
     /**
-     * Build the modal form schema: modifier fields + optional format selector.
-     * Fields whose names appear in $presetModifiers are excluded from the schema.
-     *
      * @param  class-string  $generatorClass
      * @param  array<string, mixed>  $presetModifiers
      *
@@ -97,9 +71,6 @@ final class ReportDownloadAction
     }
 
     /**
-     * Execute the report synchronously and stream the file download.
-     * Pre-set modifiers are merged in, taking priority over form data.
-     *
      * @param  class-string  $generatorClass
      * @param  array<string, mixed>  $data
      * @param  array<string, mixed>  $presetModifiers
@@ -120,7 +91,6 @@ final class ReportDownloadAction
             $data = Access::limitToTeams($report, $data);
         }
 
-        // Last, so that teams the application itself fixed are kept.
         $data = array_merge($data, $presetModifiers);
         $format = $data['_format'] ?? ($report->generate_pdf ? 'pdf' : 'csv');
         unset($data['_format']);
@@ -161,9 +131,6 @@ final class ReportDownloadAction
     }
 
     /**
-     * Build modifier form fields from the report's generator definition,
-     * skipping any modifier whose name is already present in $presetModifiers.
-     *
      * @param  array<string, mixed>  $presetModifiers
      *
      * @return array<int, DatePicker|Select|TextInput>

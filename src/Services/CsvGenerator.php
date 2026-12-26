@@ -15,8 +15,6 @@ use Spatie\SimpleExcel\SimpleExcelWriter;
 final class CsvGenerator
 {
     /**
-     * Generate a CSV file at the given path from report data.
-     *
      * @param  Collection<int, array<string, mixed>>  $data
      * @param  array{group_rows_by: string, group_columns_by: string, group_value_column: string}|null  $groupingConfig
      */

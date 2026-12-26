@@ -35,9 +35,6 @@ final class Access
     }
 
     /**
-     * Whether the signed-in user may open the files of a run: the person who started it, an administrator, or anyone
-     * who can see the run on the Histories page.
-     *
      * @throws RuntimeException
      */
     public static function allowsFiles(ReportHistory $reportHistory): bool
@@ -70,9 +67,6 @@ final class Access
             : [];
     }
 
-    /**
-     * Whether the signed-in user may see every team in this report.
-     */
     public static function allowsAllTeams(Report $report): bool
     {
         return self::isAdministrator() || $report->roles()
@@ -82,8 +76,6 @@ final class Access
     }
 
     /**
-     * The signed-in user's teams, without the default one that everybody is in.
-     *
      * @return array<int, int|string>
      */
     public static function teamIds(): array
@@ -98,10 +90,6 @@ final class Access
     }
 
     /**
-     * Settles `tenant_ids` before a run, because a queue worker has no user to ask. Someone who may see every team gets
-     * the teams chosen, or null for all. Anyone else gets their own teams, narrowed to those chosen; with no team that
-     * is an empty list, which finds nothing.
-     *
      * @param  array<string, mixed>  $modifiers
      *
      * @return array<string, mixed>

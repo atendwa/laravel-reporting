@@ -20,8 +20,6 @@ final readonly class FileGenerator
     ) {}
 
     /**
-     * Generate report files based on the report's output format toggles.
-     *
      * @param  Collection<int, array<string, mixed>>  $data
      * @param  array<string, mixed>  $modifiers
      *

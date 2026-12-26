@@ -10,8 +10,6 @@ use Illuminate\Support\Collection;
 final readonly class CrossTabTransformer
 {
     /**
-     * Pivot flat data into a cross-tab structure.
-     *
      * @param  Collection<int, array<string, mixed>>  $data
      *
      * @return array{

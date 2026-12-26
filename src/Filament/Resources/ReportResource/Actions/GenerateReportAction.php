@@ -46,8 +46,6 @@ final class GenerateReportAction extends Action
     }
 
     /**
-     * Build form fields from generator modifiers.
-     *
      * @return array<int, Component>
      *
      * @throws GeneratorNotFoundException

@@ -47,7 +47,7 @@ final class ReportFileController
      */
     private function respond(ReportHistory $reportHistory, ?string $path, string $type, string $disposition): Response
     {
-        abort_unless(Access::allowsFiles($reportHistory), 403);
+        abort_if(! Access::allowsFiles($reportHistory), 403);
 
         $disk = Storage::disk(Scalar::text(config('reporting.disk'), 'local'));
 
