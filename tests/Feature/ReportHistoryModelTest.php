@@ -82,3 +82,11 @@ it('casts modifiers as array', function (): void {
         ->toBeArray()
         ->toMatchArray(['category' => 'Alpha']);
 });
+
+it('shows a dash for what is not known yet', function (): void {
+    $history = ReportHistory::factory()->createOne(['execution_time_ms' => null, 'file_size' => null]);
+
+    expect($history->formattedExecutionTime())->toBe('-')
+        ->and($history->formattedFileSize())->toBe('-')
+        ->and($history->isPending())->toBeTrue();
+});

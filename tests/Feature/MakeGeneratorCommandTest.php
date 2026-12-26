@@ -181,3 +181,28 @@ it('creates a tenant-aware generator via prompt', function (): void {
         ->toContain('use IsTenantAware;')
         ->toContain('$this->buildTenantModifier()');
 });
+
+it('puts a generator in the folder of the namespace that was chosen', function (): void {
+    $folder = sys_get_temp_dir() . '/generators-' . uniqid();
+    File::ensureDirectoryExists("{$folder}/finance");
+    config([
+        'reporting.generator_namespaces' => ['App\\Reports', 'Finance\\Reports'],
+        'reporting.generator_paths' => ["{$folder}/app", "{$folder}/finance"],
+    ]);
+
+    $this->artisan('reporting:make:generator', ['name' => 'Ledger', '--model' => 'Entry', '--tenant' => true])
+        ->expectsQuestion('Which namespace should the generator be created in?', 'Finance\\Reports')
+        ->expectsQuestion('Is this a heavy/resource-intensive report?', false)
+        ->expectsQuestion('What is the display name of this report?', 'Ledger')
+        ->expectsQuestion('Describe what this report generates:', 'Every entry.')
+        ->expectsQuestion('Estimated execution time?', '60')
+        ->assertSuccessful()
+        ->run();
+
+    $contents = File::get("{$folder}/finance/Ledger.php");
+    File::deleteDirectory($folder);
+
+    expect($contents)->toContain('namespace Finance\\Reports;')
+        ->toContain('use App\\Models\\Entry;')
+        ->toContain('$this->applyTenantScope($query, $modifiers);');
+});

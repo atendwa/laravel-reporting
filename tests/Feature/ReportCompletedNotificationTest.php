@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Atendwa\Reporting\Models\ReportHistory;
 use Atendwa\Reporting\Notifications\ReportCompletedNotification;
+use Atendwa\Reporting\Notifications\ReportFailedNotification;
 use Filament\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Notification;
 use Support\Models\User;
@@ -29,3 +30,12 @@ it('links the generated report to its preview page as well as its downloads', fu
         'download_csv' => route('reporting.download.csv', $history),
     ]);
 });
+
+it('tells nobody when the person who started the run is gone', function (string $notification): void {
+    Notification::fake();
+    $history = ReportHistory::factory()->triggeredBy(999)->createOne();
+
+    $notification::send($history->report()->firstOrFail(), $history);
+
+    Notification::assertNothingSent();
+})->with([ReportCompletedNotification::class, ReportFailedNotification::class]);

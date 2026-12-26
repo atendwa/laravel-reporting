@@ -8,6 +8,8 @@ use Illuminate\Console\Scheduling\Event as ScheduledEvent;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 
@@ -51,4 +53,14 @@ it('schedules active reports when a schedule command starts, once', function ():
         ->and(scheduledReportCommands()[0])->toContain("reporting:run {$active->report_id} --scheduled")
         ->and(app(Schedule::class)->events())->not->toBeEmpty()
         ->and(Artisan::all())->toHaveKey('reporting:run');
+});
+
+it('lets the other scheduled commands run when the report schedules cannot be read', function (): void {
+    $log = Log::spy();
+    Schema::drop((new ReportSchedule)->getTable());
+
+    startCommand('schedule:run');
+
+    expect(scheduledReportCommands())->toBeEmpty();
+    $log->shouldHaveReceived('error')->once()->withArgs(fn (string $message): bool => str_contains($message, 'Failed to load scheduled reports'));
 });

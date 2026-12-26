@@ -155,3 +155,21 @@ it('lists the filters with their option labels in the header', function (): void
     expect($html)->toContain('<span class="filters-label">Filters:</span>')->toContain('Category: Alpha')
         ->and((fn (): string => $this->buildHeaderHtml(new TestGenerator, []))->call(new MpdfPdfGenerator))->not->toContain('Filters:');
 });
+
+it('prints the logo, and leaves it out when the file is gone', function (): void {
+    $folder = sys_get_temp_dir() . '/logo-' . uniqid();
+    mkdir($folder);
+    file_put_contents("{$folder}/logo.png", base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', strict: true));
+    $pdfWith = function (string $logo) use ($folder): string {
+        config(['reporting.logo_path' => "{$folder}/{$logo}"]);
+        (new MpdfPdfGenerator)->generate(new TestGenerator, reportRows(), [], "{$folder}/report.pdf");
+
+        return (string) file_get_contents("{$folder}/report.pdf");
+    };
+
+    [$with, $without] = [$pdfWith('logo.png'), $pdfWith('gone.png')];
+    array_map(unlink(...), glob("{$folder}/*") ?: []);
+    rmdir($folder);
+
+    expect($with)->toContain('/Subtype /Image')->and($without)->not->toContain('/Subtype /Image');
+});
