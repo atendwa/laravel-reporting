@@ -41,7 +41,7 @@ of: events
 ```list
 of: listeners
 SendReportCompletedNotification: To the person who started the run. A scheduled run has no such person.
-SendReportFailedNotification: Only to the person who started the run. A failed schedule tells nobody: look at the Histories page, or listen to ReportFailed in the application.
+SendReportFailedNotification: Only to the person who started the run. For a run without one, see below.
 ```
 
 ```list
@@ -53,8 +53,16 @@ ReportHistoryObserver: Deletes the files with the row. Deleting with a query, su
 of: providers
 ```
 
+## When a schedule fails
+
+```codebook
+show: src/Jobs/GenerateReportJob.php#GenerateReportJob.failed
+```
+
+It is mailed after the last try, to `REPORTING_FAILURE_EMAIL`. When that is empty, nobody is told.
+
 ```quiz
-ask: A scheduled report has failed for two weeks. Who was told?
+ask: `REPORTING_FAILURE_EMAIL` is empty, and a scheduled report has failed for two weeks. Who was told?
 right: Nobody. The runs are on the Histories page, and in the log
 wrong: The person who made the schedule
 wrong: Everyone with a role on the report

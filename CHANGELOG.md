@@ -2,7 +2,7 @@
 
 All notable changes to `atendwa/laravel-reporting` will be documented here.
 
-## Unreleased
+## v1.1.0 (2026-12-26)
 
 - **Security:** team limits also hold for someone without a team, and for a direct download with the teams left blank. An empty
   `tenant_ids` now means no teams; pass `null` for all of them.

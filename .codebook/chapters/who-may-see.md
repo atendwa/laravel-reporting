@@ -28,13 +28,21 @@ These routes are the only guard for the files. Keep the disk private, and never 
 
 ```codebook
 show: src/Generator/Concerns/IsTenantAware.php#IsTenantAware.applyTenantScope
-focus: empty($tenantIds)
+focus: $tenantIds === null
 ```
 
-An empty list means **every** team. The button on the Reports page fills in the teams of the person before it queues the job. Other ways do not:
+`null` means **every** team, and an empty list means **none**. The two are easy to mix up in your own code.
 
-- `ReportDownloadAction`: always pass `tenant_ids` with the teams this person may see.
-- A schedule has no person, so it covers every team. List only roles that may see all of them.
+The buttons settle this list before the run is queued, because a queue worker has no person to ask:
+
+```codebook
+show: src/Support/Access.php#Access.limitToTeams
+```
+
+Two ways do not go through it:
+
+- **Teams you pass to `ReportDownloadAction::for()`** are used as they are.
+- **A schedule** has no person. It covers every team, unless `tenant_ids` is in the saved filters of the report. List only roles that may see what it covers.
 
 > [!security]
 > A generator must call `applyTenantScope` itself. The trait alone filters nothing, and there is no check that finds a forgotten call. Write a test for each generator with two teams.

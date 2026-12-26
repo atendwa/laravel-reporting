@@ -25,15 +25,16 @@ A heading "Total Amount" takes the value `total_amount`. When there is none, the
 | In the generator | What happens with it |
 |---|---|
 | `estimateExecutionTime()` | Nothing |
-| `getDefaultParameters()` | Saved with the report, and not given to a run |
 | `getGroupingConfig()` | Grouping comes from the fields of the report |
 
-So a scheduled run calls `generate([])`, **with no modifiers at all**. A generator that reads `$modifiers['from']` works from the button and fails on a schedule. Give each one a default in the generator.
+## Without a form
+
+A scheduled run gets the filters saved on the report, which start as `getDefaultParameters()`. One without a value is **left out**. So a generator that reads `$modifiers['from']` can work from the button and fail on a schedule. Give each one a default in the generator.
 
 ```quiz
 ask: A report works from the button and fails every Monday from its schedule. What do you look at first?
-right: Whether `generate()` can do without modifiers
+right: Whether `generate()` needs a filter that is not saved on the report
 wrong: Whether the roles of the report include the scheduler
-wrong: Whether the default parameters of the report are filled in
-why: The schedule runs `reporting:run` with the ID alone, and the saved parameters are not used.
+wrong: Whether somebody has signed in that Monday
+why: The button takes its values from the form. The schedule only has the ones saved on the report.
 ```
