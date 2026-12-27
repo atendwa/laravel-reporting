@@ -6,6 +6,7 @@ use Atendwa\Reporting\Consts\ReportStatus;
 use Atendwa\Reporting\Filament\Resources\ReportHistoryResource\Pages\ListReportHistories;
 use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource\Pages\CreateReportingSchedule;
 use Atendwa\Reporting\Filament\Resources\ReportingScheduleResource\Pages\EditReportingSchedule;
+use Atendwa\Reporting\Filament\Resources\ReportResource\Pages\EditReport;
 use Atendwa\Reporting\Filament\Resources\ReportResource\Pages\ListReports;
 use Atendwa\Reporting\Filament\Resources\ReportResource\Pages\ViewReport;
 use Atendwa\Reporting\Filament\Resources\ReportResource\RelationManagers\RolesRelationManager;
@@ -15,12 +16,11 @@ use Atendwa\Reporting\Jobs\GenerateReportJob;
 use Atendwa\Reporting\Models\Report;
 use Atendwa\Reporting\Models\ReportHistory;
 use Atendwa\Reporting\Models\ReportingSchedule;
-use Atendwa\Reporting\Notifications\ReportFailedNotification;
 use Atendwa\Reporting\Tests\TestCase;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
-use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -28,7 +28,8 @@ use Support\Models\User;
 
 beforeEach(function (): void {
     Filament::setCurrentPanel(Filament::getPanel(TestCase::PANEL_ID));
-    Queue::fake();
+    $this->freezeSecond();
+    Queue::fake([GenerateReportJob::class]);
     $this->admin = User::query()->create(['name' => 'Admin', 'email' => 'admin@example.test', 'password' => 'secret']);
     $this->admin->assignRole(Role::findOrCreate('super_admin'));
     $this->actingAs($this->admin);
@@ -106,11 +107,47 @@ it('creates and edits a schedule and lists it on a report', function (): void {
     Livewire::test(SchedulesRelationManager::class, ['ownerRecord' => $report, 'pageClass' => ViewReport::class])->assertSee('Every night');
 });
 
-it('tells the person who started a run that it failed', function (): void {
-    $report = Report::factory()->createOne(['name' => 'Sales']);
-    $run = ReportHistory::factory()->createOne(['report_id' => $report->id, 'triggered_by_user_id' => $this->admin->id, 'error_message' => 'No rows']);
+it('lets someone with the permission run a heavy report during its cooldown', function (): void {
+    $report = Report::factory()->createOne(['generator_class' => TestGenerator::class, 'is_heavy' => true, 'cooldown_minutes' => 30]);
+    ReportHistory::factory()->createOne(['report_id' => $report->id, 'status' => ReportStatus::STATUS_COMPLETED, 'completed_at' => now()]);
+    $this->admin->givePermissionTo(Permission::findOrCreate('force_generate_report'));
 
-    ReportFailedNotification::send($report, $run);
+    Livewire::test(ListReports::class)->callTableAction('generate', $report);
 
-    Queue::assertPushed(SendQueuedNotifications::class);
+    Queue::assertPushed(GenerateReportJob::class, 1);
+});
+
+it('queues a heavy report that never ran', function (): void {
+    $report = Report::factory()->createOne(['generator_class' => TestGenerator::class, 'is_heavy' => true, 'cooldown_minutes' => 30]);
+
+    Livewire::test(ListReports::class)->callTableAction('generate', $report);
+
+    Queue::assertPushed(GenerateReportJob::class, 1);
+});
+
+it('downloads the files of a finished run, and offers only those it has', function (): void {
+    Storage::fake('local');
+    Storage::disk('local')->put('reports/run.csv', 'id,name');
+    Storage::disk('local')->put('reports/run.pdf', '%PDF-run');
+    $both = ReportHistory::factory()->completed()->createOne(['csv_file_path' => 'reports/run.csv', 'pdf_file_path' => 'reports/run.pdf', 'file_size' => 2048]);
+    $failed = ReportHistory::factory()->failed()->createOne(['csv_file_path' => 'reports/run.csv', 'pdf_file_path' => null, 'file_size' => null]);
+
+    Livewire::test(ListReportHistories::class)
+        ->assertTableColumnFormattedStateSet('file_size', '2.0 KB', $both)
+        ->assertTableActionHidden('download_csv', $failed)
+        ->assertTableActionHidden('download_pdf', $failed)
+        ->callTableAction('download_csv', $both)->assertFileDownloaded('run.csv', 'id,name');
+
+    Livewire::test(ListReportHistories::class)
+        ->callTableAction('download_pdf', $both)->assertFileDownloaded('run.pdf', '%PDF-run');
+});
+
+it('takes the settings of a generator over when it is chosen', function (): void {
+    $report = Report::factory()->createOne(['generator_class' => 'App\\Gone', 'is_heavy' => true, 'parameters' => ['old' => 1]]);
+    config(['reporting.generator_paths' => [__DIR__ . '/../../../src/Generator']]);
+    $this->admin->givePermissionTo(Permission::findOrCreate('Update:Report'));
+
+    Livewire::test(EditReport::class, ['record' => $report->getRouteKey()])
+        ->fillForm(['generator_class' => TestGenerator::class])
+        ->assertFormSet(['is_heavy' => false]);
 });

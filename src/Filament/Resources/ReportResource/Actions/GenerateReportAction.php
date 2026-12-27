@@ -120,7 +120,7 @@ final class GenerateReportAction extends Action
 
         Notification::make()
             ->title('Report Queued')
-            ->body(sprintf('Report "%s" has been queued for generation.', $report->name))
+            ->body(sprintf('Report "%s" has been queued for generation.', e($report->name)))
             ->success()
             ->send();
 

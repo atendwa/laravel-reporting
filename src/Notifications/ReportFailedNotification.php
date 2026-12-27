@@ -31,7 +31,7 @@ final class ReportFailedNotification
         $errorMsg = $reportHistory->error_message ? ': ' . $reportHistory->error_message : '.';
 
         $notification = FilamentNotification::make()
-            ->body('Report:' . $report->name . ' failed' . $errorMsg)
+            ->body('Report: ' . e($report->name) . ' failed' . e($errorMsg))
             ->title('Report Generation Failed')
             ->danger();
 

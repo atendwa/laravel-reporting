@@ -143,6 +143,10 @@ final class MpdfPdfGenerator implements PdfGeneratorContract
 
         $mpdf->WriteHTML($this->buildTableOpenHtml($headers, $numericColumns));
 
+        if ($data->isEmpty()) {
+            $mpdf->WriteHTML('<tr><td colspan="' . count($headers) . '" style="text-align: center">No data available</td></tr>');
+        }
+
         $data->chunk($chunkSize)->each(function (Collection $chunk) use (
             $mpdf,
             $headers,

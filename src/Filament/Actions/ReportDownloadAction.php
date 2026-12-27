@@ -124,7 +124,7 @@ final class ReportDownloadAction
 
     private static function warn(string $title, string $body, bool $danger = false): null
     {
-        $notification = Notification::make()->title($title)->body($body);
+        $notification = Notification::make()->title($title)->body(e($body));
         ($danger ? $notification->danger() : $notification->warning())->send();
 
         return null;

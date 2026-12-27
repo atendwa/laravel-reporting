@@ -2,6 +2,18 @@
 
 All notable changes to `atendwa/laravel-reporting` are documented here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.1] - 2026-12-27
+
+### Fixed
+
+- `reporting:install` broke a config that ends with `array(...)`, or has no comma after its last setting. It now adds the navigation settings
+  correctly, and leaves a config alone that it cannot add to.
+- Long landscape reports made with Dompdf had portrait pages after the first part, which cut off the columns on the right.
+- An empty report made with mPDF says "No data available", as one made with Dompdf does.
+- The name of a report and its error message are shown as plain text in notifications. HTML in them was shown as HTML.
+- A scheduled report whose command was killed runs again after 10 minutes. It could stay off for a day.
+- `reporting:plugin:reset` said that the tables were reset, and ended well, when one could not be emptied. It now fails.
+
 ## [1.2.0] - 2026-12-26
 
 ### Added
