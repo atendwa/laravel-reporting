@@ -41,5 +41,7 @@ jobs:
           --min-style=${{ vars.INSIGHTS_MIN_STYLE || 90 }}
       - name: Sloppy
         run: vendor/bin/sloppy ci --fail-on=high
+      - name: Prepare the package list for PHPStan
+        run: php -d auto_prepend_file=vendor/autoload.php vendor/larastan/larastan/bootstrap.php
       - name: PHPStan
         run: vendor/bin/phpstan analyse --memory-limit=2G --no-progress
