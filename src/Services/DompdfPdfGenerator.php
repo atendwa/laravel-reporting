@@ -180,7 +180,7 @@ final class DompdfPdfGenerator implements PdfGeneratorContract
         $isLandscape = $orientation === 'landscape';
         $mpdf = new Mpdf([
             'tempDir' => storage_path('framework/mpdf'),
-            'format' => $isLandscape ? [297, 210] : [210, 297],
+            'format' => $isLandscape ? 'A4-L' : 'A4',
             'margin_bottom' => 0,
             'margin_right' => 0,
             'margin_left' => 0,

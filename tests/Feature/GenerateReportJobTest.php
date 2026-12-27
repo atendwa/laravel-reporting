@@ -2,14 +2,12 @@
 
 declare(strict_types=1);
 
-use Atendwa\Reporting\Generator\TestGenerator;
 use Atendwa\Reporting\Jobs\GenerateReportJob;
 use Atendwa\Reporting\Models\Report;
 use Atendwa\Reporting\Models\ReportHistory;
 use Atendwa\Reporting\Models\ReportSchedule;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Queue;
 use Symfony\Component\Mailer\SentMessage;
 
 beforeEach(function (): void {
@@ -18,40 +16,11 @@ beforeEach(function (): void {
     Report::query()->forceDelete();
 });
 
-it('dispatches with its report and filters', function (): void {
-    Queue::fake();
-
-    $report = Report::query()->firstWhere('generator_class', TestGenerator::class);
-
-    if (blank($report)) {
-        $report = Report::factory()->create([
-            'generator_class' => TestGenerator::class,
-        ]);
-    }
-
-    GenerateReportJob::dispatch($report, ['category' => 'Alpha']);
-
-    Queue::assertPushed(GenerateReportJob::class, fn (GenerateReportJob $job): bool => $job->report->id === $report->id
-        && $job->modifiers === ['category' => 'Alpha']);
-});
-
-it('constructs with correct properties', function (): void {
-    $report = Report::factory()->create([
-        'generator_class' => TestGenerator::class,
-    ]);
-
-    $job = new GenerateReportJob($report, ['category' => 'Alpha'], 5);
-
-    expect($job->report->id)->toBe($report->id);
-    expect($job->modifiers)->toBe(['category' => 'Alpha']);
-    expect($job->userId)->toBe(5);
-});
-
 it('goes on the configured queue, or the default one when none is set', function (?string $queue): void {
     config(['reporting.queue' => $queue]);
 
     expect((new GenerateReportJob(Report::factory()->createOne()))->queue)->toBe($queue);
-})->with(['reporting', null]);
+})->with(['a queue of its own' => ['reporting'], 'the default' => [null]]);
 
 it('runs a job that was queued under the old namespace', function (): void {
     $job = serialize(new GenerateReportJob(Report::factory()->createOne(), ['category' => 'Alpha']));

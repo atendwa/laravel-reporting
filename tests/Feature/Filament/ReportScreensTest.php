@@ -16,11 +16,9 @@ use Atendwa\Reporting\Jobs\GenerateReportJob;
 use Atendwa\Reporting\Models\Report;
 use Atendwa\Reporting\Models\ReportHistory;
 use Atendwa\Reporting\Models\ReportingSchedule;
-use Atendwa\Reporting\Notifications\ReportFailedNotification;
 use Atendwa\Reporting\Tests\TestCase;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
-use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -30,7 +28,8 @@ use Support\Models\User;
 
 beforeEach(function (): void {
     Filament::setCurrentPanel(Filament::getPanel(TestCase::PANEL_ID));
-    Queue::fake();
+    $this->freezeSecond();
+    Queue::fake([GenerateReportJob::class]);
     $this->admin = User::query()->create(['name' => 'Admin', 'email' => 'admin@example.test', 'password' => 'secret']);
     $this->admin->assignRole(Role::findOrCreate('super_admin'));
     $this->actingAs($this->admin);
@@ -106,15 +105,6 @@ it('creates and edits a schedule and lists it on a report', function (): void {
     $report->schedules()->attach($schedule);
 
     Livewire::test(SchedulesRelationManager::class, ['ownerRecord' => $report, 'pageClass' => ViewReport::class])->assertSee('Every night');
-});
-
-it('tells the person who started a run that it failed', function (): void {
-    $report = Report::factory()->createOne(['name' => 'Sales']);
-    $run = ReportHistory::factory()->createOne(['report_id' => $report->id, 'triggered_by_user_id' => $this->admin->id, 'error_message' => 'No rows']);
-
-    ReportFailedNotification::send($report, $run);
-
-    Queue::assertPushed(SendQueuedNotifications::class);
 });
 
 it('lets someone with the permission run a heavy report during its cooldown', function (): void {

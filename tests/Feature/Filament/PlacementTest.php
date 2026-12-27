@@ -65,7 +65,11 @@ it('reads an older published config, and one that names no cluster', function (?
 
     expect(ReportResource::getCluster())->toBe($expected)
         ->and(ReportResource::shouldRegisterNavigation())->toBeTrue();
-})->with([[OfficeCluster::class, OfficeCluster::class], [null, Reporting::class], ['Not\A\Cluster', Reporting::class]]);
+})->with([
+    'its own' => [OfficeCluster::class, OfficeCluster::class],
+    'none' => [null, Reporting::class],
+    'one that does not exist' => ['Not\A\Cluster', Reporting::class],
+]);
 
 it('can be left out of the navigation', function (): void {
     config()->set('reporting.navigation.visible', false);

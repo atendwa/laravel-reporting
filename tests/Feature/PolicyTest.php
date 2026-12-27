@@ -17,17 +17,17 @@ it('asks for the permission of the same name', function (string $method, string 
 
     expect((new ReportPolicy)->{$method}($user->fresh(), ...$models))->toBeTrue();
 })->with([
-    ['viewAny', 'ViewAny', false],
-    ['view', 'View', true],
-    ['create', 'Create', false],
-    ['update', 'Update', true],
-    ['delete', 'Delete', true],
-    ['deleteAny', 'DeleteAny', false],
-    ['restore', 'Restore', true],
-    ['restoreAny', 'RestoreAny', false],
-    ['forceDelete', 'ForceDelete', true],
-    ['forceDeleteAny', 'ForceDeleteAny', false],
-    ['replicate', 'Replicate', true],
+    'viewAny' => ['viewAny', 'ViewAny', false],
+    'view' => ['view', 'View', true],
+    'create' => ['create', 'Create', false],
+    'update' => ['update', 'Update', true],
+    'delete' => ['delete', 'Delete', true],
+    'deleteAny' => ['deleteAny', 'DeleteAny', false],
+    'restore' => ['restore', 'Restore', true],
+    'restoreAny' => ['restoreAny', 'RestoreAny', false],
+    'forceDelete' => ['forceDelete', 'ForceDelete', true],
+    'forceDeleteAny' => ['forceDeleteAny', 'ForceDeleteAny', false],
+    'replicate' => ['replicate', 'Replicate', true],
 ]);
 
 it('asks for a permission of its own for any other ability', function (): void {

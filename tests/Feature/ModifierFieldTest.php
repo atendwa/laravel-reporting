@@ -30,12 +30,12 @@ it('builds the field for each modifier type', function (string $type, string $cl
             ->toBe(['north' => 'North']);
     }
 })->with([
-    ['date', DatePicker::class, false],
-    ['date_range', DatePicker::class, false],
-    ['select', Select::class, false],
-    ['multiselect', Select::class, true],
-    ['number', TextInput::class, false],
-    ['text', TextInput::class, false],
+    'date' => ['date', DatePicker::class, false],
+    'date_range' => ['date_range', DatePicker::class, false],
+    'select' => ['select', Select::class, false],
+    'multiselect' => ['multiselect', Select::class, true],
+    'number' => ['number', TextInput::class, false],
+    'text' => ['text', TextInput::class, false],
 ]);
 
 it('falls back to a text field named after the modifier', function (): void {

@@ -31,7 +31,7 @@ final class ReportCompletedNotification
 
         $notification = FilamentNotification::make()
             ->title('Report Generated')
-            ->body('Report: ' . $report->name . ' has been generated successfully.')
+            ->body('Report: ' . e($report->name) . ' has been generated successfully.')
             ->success()
             ->actions(self::buildDownloadActions($reportHistory));
 
