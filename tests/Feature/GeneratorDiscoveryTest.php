@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use Atendwa\Reporting\Consts\CacheKeys;
 use Atendwa\Reporting\Exceptions\GeneratorNotFoundException;
 use Atendwa\Reporting\Generator\TestGenerator;
 use Atendwa\Reporting\Services\GeneratorDiscovery;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 
 it('validates a valid generator class', function (): void {
@@ -39,10 +41,12 @@ it('throws exception for invalid generator', function (): void {
     $generatorDiscovery->resolve('App\\NonExistent\\Generator');
 })->throws(GeneratorNotFoundException::class);
 
-it('clears cache without error', function (): void {
-    $generatorDiscovery = app(GeneratorDiscovery::class);
+it('forgets the list of generators', function (): void {
+    Cache::put(CacheKeys::GENERATORS, ['old']);
 
-    expect(fn () => $generatorDiscovery->clearCache())->not->toThrow(Throwable::class);
+    app(GeneratorDiscovery::class)->clearCache();
+
+    expect(Cache::has(CacheKeys::GENERATORS))->toBeFalse();
 });
 
 it('passes over files that are not generators', function (): void {

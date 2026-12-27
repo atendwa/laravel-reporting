@@ -6,6 +6,7 @@ use Atendwa\Reporting\Models\ReportSchedule;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Event as ScheduledEvent;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -51,7 +52,9 @@ it('schedules active reports when a schedule command starts, once', function ():
 
     expect(scheduledReportCommands())->toHaveCount(1)
         ->and(scheduledReportCommands()[0])->toContain("reporting:run {$active->report_id} --scheduled")
-        ->and(app(Schedule::class)->events())->not->toBeEmpty()
+        ->and(collect(app(Schedule::class)->events())->sole(fn (ScheduledEvent $event): bool => str_contains((string) $event->command, 'reporting:run')))
+        ->expiresAt->toBe(10)
+        ->withoutOverlapping->toBeTrue()
         ->and(Artisan::all())->toHaveKey('reporting:run');
 });
 
@@ -62,5 +65,5 @@ it('lets the other scheduled commands run when the report schedules cannot be re
     startCommand('schedule:run');
 
     expect(scheduledReportCommands())->toBeEmpty();
-    $log->shouldHaveReceived('error')->once()->withArgs(fn (string $message): bool => str_contains($message, 'Failed to load scheduled reports'));
+    $log->shouldHaveReceived('error')->once()->withArgs(fn (string $message, array $context): bool => $message === 'Failed to load scheduled reports for scheduling' && $context['exception'] instanceof QueryException);
 });

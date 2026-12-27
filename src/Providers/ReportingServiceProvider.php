@@ -163,7 +163,7 @@ final class ReportingServiceProvider extends PackageServiceProvider
                 ->command(Reporting::NAME . ':run', [(string) $item['report_id'], '--scheduled'])
                 ->timezone($item['timezone'])
                 ->name($item['name'])
-                ->withoutOverlapping()
+                ->withoutOverlapping(10)
                 ->cron($item['cron'])
                 ->onOneServer();
         });
