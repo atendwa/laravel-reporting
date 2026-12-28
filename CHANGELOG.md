@@ -2,6 +2,13 @@
 
 All notable changes to `atendwa/laravel-reporting` are documented here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- Old reports were never removed where the routes are cached, as after `php artisan optimize` in production. **`reporting:prune` starts
+  to run with this version.**
+
 ## [1.2.1] - 2026-12-27
 
 ### Fixed
