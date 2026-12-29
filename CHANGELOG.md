@@ -2,7 +2,7 @@
 
 All notable changes to `atendwa/laravel-reporting` are documented here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.2.2] - 2026-12-30
 
 ### Fixed
 

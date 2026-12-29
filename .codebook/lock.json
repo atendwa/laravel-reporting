@@ -22,6 +22,10 @@
     }
   },
   "traps": {
+    "src/Filament/Concerns/HasReportingPlacement.php#HasReportingPlacement.placement": {
+      "hash": "e12afae224709ab4",
+      "code": "    private static function placement(string $key): mixed\n    {\n        $isShared = ! in_array($key, ['group', 'parent_item', 'sort'], true) || self::isInMainNavigation();\n        $plugin = ReportingPlugin::current();\n\n        return $plugin?->placement(self::class, $key)\n            ?? ($isShared ? $plugin?->placement(ReportingPlugin::EVERY_PAGE, $key) : null)\n            ?? config('reporting.navigation.' . self::placementKey() . \".{$key}\")\n            ?? ($isShared ? config(\"reporting.navigation.{$key}\") : null);\n    }"
+    },
     "src/legacy.php": {
       "hash": "da0b2620cc3ce8fb",
       "code": "<?php\n\ndeclare(strict_types=1);\n\nspl_autoload_register(static function (string $class): void {\n    if (! str_starts_with($class, 'Reporting\\\\')) {\n        return;\n    }\n\n    $renamed = 'Atendwa\\\\' . $class;\n\n    if (class_exists($renamed) || interface_exists($renamed) || trait_exists($renamed)) {\n        class_alias($renamed, $class);\n    }\n});"
@@ -34,7 +38,7 @@
   "what-runs-by-itself": {
     "src/Jobs/GenerateReportJob.php#GenerateReportJob.failed": {
       "hash": "d878b3642fce9afd",
-      "code": "    /**\n     * Runs once, after the last try. A run somebody started tells that person in the panel; one nobody started is mailed.\n     */\n    public function failed(?Throwable $throwable): void\n    {\n        $addresses = array_values(array_filter(array_map(mb_trim(...), explode(',', Scalar::text(config('reporting.failure_email'))))));\n\n        if ($this->userId !== null || $addresses === []) {\n            return;\n        }\n\n        rescue(fn () => Mail::raw(\n            sprintf(\"The report \\\"%s\\\" failed at %s and will not be tried again until its next run.\\n\\n%s\", $this->report->name, now()->toDateTimeString(), $throwable?->getMessage()),\n            fn (Message $message): Message => $message->to($addresses)->subject(Scalar::text(config('app.name')) . ': the report \"' . $this->report->name . '\" failed'),\n        ));\n    }"
+      "code": "    public function failed(?Throwable $throwable): void\n    {\n        $addresses = array_values(array_filter(array_map(mb_trim(...), explode(',', Scalar::text(config('reporting.failure_email'))))));\n\n        if ($this->userId !== null || $addresses === []) {\n            return;\n        }\n\n        rescue(fn () => Mail::raw(\n            sprintf(\"The report \\\"%s\\\" failed at %s and will not be tried again until its next run.\\n\\n%s\", $this->report->name, now()->toDateTimeString(), $throwable?->getMessage()),\n            fn (Message $message): Message => $message->to($addresses)->subject(Scalar::text(config('app.name')) . ': the report \"' . $this->report->name . '\" failed'),\n        ));\n    }"
     }
   },
   "who-may-see": {
