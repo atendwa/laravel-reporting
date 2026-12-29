@@ -13,6 +13,12 @@ Reports for Filament panels: filters, CSV and PDF files, schedules, run history 
 Write a class that returns rows, and get a report people can run from a Filament panel: a form for its filters, CSV and PDF
 files, schedules, a history of every run, and control over which roles may see it.
 
+<img class="filament-hidden" src="https://raw.githubusercontent.com/atendwa/laravel-reporting/develop/art/cover.jpg" alt="Reporting for Filament">
+
+![The reports that a person may run](https://raw.githubusercontent.com/atendwa/laravel-reporting/develop/art/reports.jpg)
+
+![The filters of a report](https://raw.githubusercontent.com/atendwa/laravel-reporting/develop/art/generate.jpg)
+
 ## Requirements
 
 - PHP 8.3, Laravel 12 or 13, Filament 5

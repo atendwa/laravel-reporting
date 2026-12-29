@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Atendwa\Reporting\Commands;
 
 use Atendwa\Reporting\Consts\Reporting;
+use Atendwa\Reporting\Contracts\TenantAwareInterface;
+use Atendwa\Reporting\Generator\Concerns\IsTenantAware;
 use Atendwa\Reporting\Services\GeneratorDiscovery;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
@@ -364,8 +366,8 @@ final class MakeGeneratorCommand extends Command
         }
 
         $imports = implode("\n", [
-            'use Atendwa\Reporting\Contracts\TenantAwareInterface;',
-            'use Atendwa\Reporting\Generator\Concerns\IsTenantAware;',
+            'use ' . TenantAwareInterface::class . ';',
+            'use ' . IsTenantAware::class . ';',
         ]);
 
         $interface = ', TenantAwareInterface';
