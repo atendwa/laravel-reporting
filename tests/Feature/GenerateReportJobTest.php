@@ -25,7 +25,7 @@ it('goes on the configured queue, or the default one when none is set', function
 it('runs a job that was queued under the old namespace', function (): void {
     $job = serialize(new GenerateReportJob(Report::factory()->createOne(), ['category' => 'Alpha']));
     $old = str_replace(
-        ['O:40:"Atendwa\\Reporting\\Jobs\\', 's:31:"Atendwa\\Reporting\\Models\\Report"'],
+        ['O:40:"Atendwa\\Reporting\\Jobs\\', 's:31:"' . Report::class . '"'],
         ['O:32:"Reporting\\Jobs\\', 's:23:"Reporting\\Models\\Report"'],
         $job,
     );
