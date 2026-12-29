@@ -13,6 +13,10 @@
         "csv"
     ],
     "homepage": "https://github.com/atendwa/laravel-reporting",
+    "support": {
+        "issues": "https://github.com/atendwa/laravel-reporting/issues",
+        "source": "https://github.com/atendwa/laravel-reporting"
+    },
     "authors": [
         {
             "name": "Anthony Tendwa",
