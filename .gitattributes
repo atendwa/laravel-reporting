@@ -17,3 +17,5 @@ CHANGELOG.md export-ignore
 /.prettierrc export-ignore
 /.prettierignore export-ignore
 /.codebook export-ignore
+/SECURITY.md export-ignore
+/art export-ignore

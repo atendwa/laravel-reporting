@@ -7,7 +7,7 @@ needs: [one-run]
 
 ```list
 of: schedule
-ReportingServiceProvider.php, line 162: The reports with a schedule, read from the database. Each queues one run.
+ReportingServiceProvider.php, line 167: The reports with a schedule, read from the database. Each queues one run.
 CleanupReportsCommand: Deletes runs older than cleanup_days, and their files. The figures of a run are gone too.
 ```
 

@@ -58,7 +58,7 @@ final class ReportingServiceProvider extends PackageServiceProvider
             ->hasViews()
             ->discoversMigrations()
             ->runsMigrations()
-            ->hasRoutes(['console', 'web'])
+            ->hasRoutes(['web'])
             ->hasCommands([
                 MakeReportFromGeneratorCommand::class,
                 ClearGeneratorCacheCommand::class,
@@ -94,6 +94,11 @@ final class ReportingServiceProvider extends PackageServiceProvider
         $this->registerEventListeners();
         $this->registerModelObservers();
         $this->registerScheduledTasks();
+
+        // Not with loadRoutesFrom: that does nothing once the routes are cached, as they are in production.
+        if ($this->app->runningInConsole()) {
+            require __DIR__ . '/../../routes/console.php';
+        }
 
         Gate::policy(ReportingSchedule::class, ReportingSchedulePolicy::class);
         Gate::policy(ReportHistory::class, ReportHistoryPolicy::class);
